@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "polymorph-potion-gametest",
+	"version": "1.0.0",
+	"name": "Polymorph Potion game tests",
+	"description": "Being a mob: how it moves and strikes, who will not be had, every way it ends, and the dream; and its picture, taken with real keys.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"justfatlard.polymorph_potion.Being",
+			"justfatlard.polymorph_potion.Drinking",
+			"justfatlard.polymorph_potion.Refusing",
+			"justfatlard.polymorph_potion.Ending",
+			"justfatlard.polymorph_potion.Dreaming"
+		],
+		"fabric-client-gametest": [
+			"justfatlard.polymorph_potion.Showcase"
+		]
+	},
+	"depends": {
+		"polymorph-potion-justfatlard": "*",
+		"fabric-gametest-api-v1": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

@@ -1,0 +1,16 @@
+{
+  "group": "Creatures",
+  "overview": [
+    "Brew a polymorph potion from an awkward potion and an eye of ender, and splash yourself and a mob with it to be that mob for a minute. Glowstone makes it last longer.",
+    "Brew it again with a spawn egg or a mob's head for one you drink, to turn into that kind of mob.",
+    "Some nights you dream you are a mob near somebody else. Dreamers can visit you too, unless you turn that off in the settings."
+  ],
+  "versions": {
+    "1.0.0": [
+      "A potion that lets you be the mob you throw it at: walk, hop or fly as it does, and use its attacks.",
+      "A potion to drink, brewed with a spawn egg or a mob's head, that turns you into that kind of mob.",
+      "Your body lies limp while you are away, and any damage to it wakes you.",
+      "A dream of being a mob near another player, who hears who it was once you wake."
+    ]
+  }
+}

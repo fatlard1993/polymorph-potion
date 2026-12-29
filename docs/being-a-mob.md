@@ -1,0 +1,54 @@
+# Being a mob
+
+Throw a polymorph potion so that it splashes both you and a mob, and you are behind its eyes. The splash reaches four blocks, as any splash potion's does. Too far off yourself, and the potion is left on the ground for you; with no mob in the splash, it is spent. A bar along the top shows how long you have left. Seen from outside, with F5, you are yourself at the mob's size: only everybody else sees the mob.
+
+| Key | What it does |
+|---|---|
+| Move | Tells the mob where to go. It gets there its own way, at its own speed |
+| Sprint | Hurries it |
+| Jump | Jumps, or climbs if it flies or swims |
+| Look | Turns its head. Flying and swimming mobs go up and down with it |
+| Left click | Its ordinary attack |
+| Right click, or swap hands | The thing only it can do |
+| Hold sneak | Back to yourself |
+
+The item in your hand is only a label for what a right click does. Your own things stay with your body, and nothing you walk over is picked up.
+
+Turning is slightly behind your keys on a slow connection, because the mob is really there and the server moves it.
+
+## Strength
+
+| Potion | Brewed with | Lasts |
+|---|---|---|
+| Polymorph Potion | an awkward potion and an eye of ender | 1 minute |
+| Polymorph Potion II | glowstone | 2 minutes |
+| Polymorph Potion III | glowstone again | 4 minutes |
+
+## One to drink
+
+Brew a polymorph potion of any strength with a spawn egg, or with the head of a zombie, skeleton, wither skeleton, creeper or piglin, and it becomes one to drink. You turn into that kind of mob where you stand, for as long as its strength gives. Glowstone still strengthens it.
+
+The mob is made for you, so nothing is left of it afterwards: no drops, and no mob. What it does meanwhile is real. You need room to be it, and it cannot be a kind [the potion never works on](refusals.md).
+
+## What a right click does
+
+- **Creepers** light their fuse. The bang is real.
+- **Endermen** teleport to where you look.
+- **Anything else that fights** uses its own attacks for a few seconds on whatever you look at: blazes throw fire, ghasts shoot, guardians charge their beam.
+- **Everything else** makes its noise.
+
+Shulkers cannot walk, so jump makes one teleport instead.
+
+## Your body
+
+It falls limp where you left it, in your own clothes, and everybody can see it. It goes with a ship that sails. Any damage to it wakes you at once, whatever does it, and the hit is yours. In water it can drown, so mind where you lie down.
+
+## How it ends
+
+- **Time runs out, or you hold sneak.** You are back in your body and the mob goes its own way from where it is.
+- **Your body is hurt.** You are back in it at once, and have taken the hit.
+- **The mob dies.** You are back, unhurt.
+- **Your own pet, or a villager with no job,** cannot die of it. A blow that would have killed it ends the potion instead. However it ends, it goes back to where you found it.
+- **You leave the server.** It ends first, so you come back as yourself, where your body was.
+
+A mob cannot go through a portal while somebody is it.

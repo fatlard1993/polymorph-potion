@@ -1,0 +1,28 @@
+{
+	"required": true,
+	"package": "justfatlard.polymorph_potion.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BrewingRecipeMixin",
+		"ChunkMapAccess",
+		"CubeMoveControlAccess",
+		"DisplayAccess",
+		"EntityMixin",
+		"FarmlandMixin",
+		"FoxAccess",
+		"InteractionAccess",
+		"LivingEntityMixin",
+		"MannequinAccess",
+		"MobAccess",
+		"MobMixin",
+		"PacketsMixin",
+		"PlayerMixin",
+		"ShulkerAccess",
+		"SquidAccess",
+		"TrackedEntityAccess",
+		"TurtleEggMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

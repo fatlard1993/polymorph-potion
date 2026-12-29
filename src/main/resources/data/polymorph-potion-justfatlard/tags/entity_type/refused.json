@@ -1,0 +1,31 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:ender_dragon",
+		"minecraft:wither",
+		{
+			"id": "#wild-dragons-justfatlard:wild_dragons",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:mossy_giant",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:crag_giant",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:peak_giant",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:shore_giant",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:frost_giant",
+			"required": false
+		}
+	]
+}

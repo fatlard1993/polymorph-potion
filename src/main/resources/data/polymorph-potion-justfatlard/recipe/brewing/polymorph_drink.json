@@ -1,0 +1,6 @@
+{
+	"type": "minecraft:brewing",
+	"input": { "item": "polymorph-potion-justfatlard:polymorph_potion" },
+	"reagent": { "item": "#polymorph-potion-justfatlard:kinds" },
+	"output": { "id": "polymorph-potion-justfatlard:polymorph_drink" }
+}

@@ -1,0 +1,6 @@
+{
+	"type": "minecraft:brewing",
+	"input": { "item": "minecraft:potion", "potion_contents": { "potions": "minecraft:awkward" } },
+	"reagent": { "item": "minecraft:ender_eye" },
+	"output": { "id": "polymorph-potion-justfatlard:polymorph_potion" }
+}

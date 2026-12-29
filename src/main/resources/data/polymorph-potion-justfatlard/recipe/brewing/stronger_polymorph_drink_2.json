@@ -1,0 +1,6 @@
+{
+	"type": "minecraft:brewing",
+	"input": { "item": "polymorph-potion-justfatlard:polymorph_drink" },
+	"reagent": { "item": "minecraft:glowstone_dust" },
+	"output": { "id": "polymorph-potion-justfatlard:polymorph_drink_2" }
+}

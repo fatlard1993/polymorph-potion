@@ -1,0 +1,134 @@
+package justfatlard.polymorph_potion;
+
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
+import org.jspecify.annotations.Nullable;
+
+/** One player being one mob: what has to be put right again when it ends, and what they see meanwhile. */
+final class Control {
+	private static final Identifier MODIFIER = Main.id("controlling");
+
+	final ServerPlayer player;
+	final Mob mob;
+	final Seat seat;
+	final Body body;
+	final boolean dream;
+	/** Made to be them, and gone with them: a dream's mob, or a drink's. */
+	final boolean made;
+	/** Kept from dying, and put back where it was. */
+	final boolean cherished;
+	private final int length;
+	private final int air, fire;
+	private final ServerBossEvent bar;
+
+	int left;
+	int sneaking;
+	/** Ticks its own goals still run for, at {@link #target}. */
+	int acting;
+	@Nullable LivingEntity target;
+	int attackWait, moveWait;
+	/** Ticks it has been told to go and has not. */
+	int stuck;
+	boolean jumped;
+	private double size;
+
+	Control(ServerPlayer player, Mob mob, Body body, Seat seat, int length, boolean dream, boolean made) {
+		this.player = player;
+		this.mob = mob;
+		this.body = body;
+		this.seat = seat;
+		this.length = this.left = length;
+		this.dream = dream;
+		this.made = made;
+		cherished = !made && Refusals.cherished(mob);
+		air = player.getAirSupply();
+		fire = player.getRemainingFireTicks();
+		bar = new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+	}
+
+	/** The mob's size and no reach of their own, so every click is the mob's. */
+	void shape() {
+		size = Seat.size(mob);
+		modify(Attributes.SCALE, size - 1);
+		modify(Attributes.BLOCK_INTERACTION_RANGE, -1);
+		modify(Attributes.ENTITY_INTERACTION_RANGE, -1);
+	}
+
+	private void modify(Holder<Attribute> attribute, double by) {
+		AttributeInstance instance = player.getAttribute(attribute);
+		if (instance == null) return;
+		instance.removeModifier(MODIFIER);
+		// Transient: a crash leaves nobody small.
+		instance.addTransientModifier(new AttributeModifier(MODIFIER, by, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+	}
+
+	void show() {
+		shape();
+		showHotbar();
+		tellTime();
+		bar.addPlayer(player);
+		player.sendOverlayMessage(dream
+			? Main.say("dream.keys", "You dream you are a %s. Left click and right click do what it does", mob.getType().getDescription())
+			: Main.say("keys", "Left click attacks. Right click or %s: %s",
+				net.minecraft.network.chat.Component.keybind("key.swapOffhand"), Moves.name(this)));
+	}
+
+	/** Follows the mob, whose eyes move as it grows, lies down or stoops. */
+	void follow() {
+		if (Math.abs(Seat.size(mob) - size) > 0.01) shape();
+		seat.follow(mob);
+		seat.positionRider(player);
+		player.setAirSupply(player.getMaxAirSupply());
+		player.clearFire();
+		player.setTicksFrozen(0);
+		player.resetFallDistance();
+		if (left % 20 == 0) tellTime();
+	}
+
+	private void tellTime() {
+		bar.setProgress(Math.clamp(left / (float) length, 0F, 1F));
+		bar.setName(dream
+			? Main.say("dream.bar", "Dreaming: %s, %s. Hold sneak to wake", mob.getType().getDescription(), Main.clock(left))
+			: Main.say("bar", "%s, %s. Hold sneak to stop", mob.getType().getDescription(), Main.clock(left)));
+	}
+
+	/** Their hotbar as they see it: the mob's egg, named for what a right click does. What they carry is not touched. */
+	void showHotbar() {
+		int selected = player.getInventory().getSelectedSlot();
+		ItemStack move = SpawnEggItem.byId(mob.getType()).map(ItemStack::new).orElseGet(() -> new ItemStack(Items.STICK));
+		move.set(DataComponents.CUSTOM_NAME, Moves.name(this).copy().withStyle(style -> style.withItalic(false)));
+		for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
+			player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, slot == selected ? move : ItemStack.EMPTY));
+		}
+		player.connection.send(new ClientboundSetPlayerInventoryPacket(Inventory.SLOT_OFFHAND, ItemStack.EMPTY));
+	}
+
+	/** Themselves again, though not yet anywhere in particular. */
+	void unshow() {
+		bar.removeAllPlayers();
+		for (Holder<Attribute> attribute : List.of(Attributes.SCALE, Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
+			AttributeInstance instance = player.getAttribute(attribute);
+			if (instance != null) instance.removeModifier(MODIFIER);
+		}
+		player.setAirSupply(air);
+		player.setRemainingFireTicks(fire);
+		player.inventoryMenu.sendAllDataToRemote();
+	}
+}

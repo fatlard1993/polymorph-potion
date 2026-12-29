@@ -1,0 +1,21 @@
+package justfatlard.polymorph_potion.mixin;
+
+import justfatlard.polymorph_potion.Controls;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(FarmlandBlock.class)
+public abstract class FarmlandMixin {
+	@Inject(method = "turnToBaseBlock", at = @At("HEAD"), cancellable = true)
+	private void polymorph$dreamsTreadLightly(@Nullable Entity by, BlockState state, Level level, BlockPos pos, CallbackInfo info) {
+		if (Controls.dreamed(by)) info.cancel();
+	}
+}

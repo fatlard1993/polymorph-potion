@@ -1,0 +1,1 @@
+{ "parent": "minecraft:item/generated", "textures": { "layer0": "polymorph-potion-justfatlard:item/polymorph_drink" } }

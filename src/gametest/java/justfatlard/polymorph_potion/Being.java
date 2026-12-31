@@ -232,8 +232,10 @@ public class Being {
 		second.setItem(3, new ItemStack(Items.GLOWSTONE_DUST));
 		ServerPlayer player = stage.player("Brewer", 0, -8);
 		Mob cow = stage.mob(EntityTypes.COW, 0, 0, -4);
-		cow.setNoAi(false);
+		// Left to wander while it brews, it shoves the thrower out of the splash.
+		cow.setNoAi(true);
 		stage.after(430, () -> {
+			cow.setNoAi(false);
 			stage.check(stand.getItem(0).is(Main.POTIONS.getFirst()), "an awkward potion and an eye of ender brewed " + stand.getItem(0));
 			stage.check(second.getItem(0).is(Main.POTIONS.get(1)), "with glowstone it brewed " + second.getItem(0));
 			cow.snapTo(stage.middle.getX() + 0.5, stage.middle.getY(), stage.middle.getZ() - 4.5);
@@ -245,7 +247,8 @@ public class Being {
 		});
 		stage.after(445, () -> {
 			Control control = Controls.of(player);
-			stage.check(control != null && control.mob == cow, "the potion hit and nothing came of it");
+			stage.check(control != null && control.mob == cow, "nothing came of the potion: its bottle " + (stage.level.getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(12)).isEmpty() ? "is spent" : "was given back")
+				+ ", the thrower is " + player.distanceTo(cow) + " from the cow, " + cow.getHealth() + " health, refused now with " + Refusals.of(player, cow));
 			stage.check(control.left > Main.TICKS[0] && control.left <= Main.TICKS[1], "the stronger potion lasts " + control.left + " ticks");
 			stage.done(player);
 		});

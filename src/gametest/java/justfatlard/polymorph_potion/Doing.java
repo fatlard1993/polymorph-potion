@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -18,16 +19,20 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
-import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.cubemob.MagmaCube;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -246,6 +251,67 @@ public class Doing {
 			from.forEach((mob, z) -> stage.check(mob.getZ() - z > 3, "told to go for three seconds, " + mob + " went " + (mob.getZ() - z)));
 			stage.done(players.toArray(ServerPlayer[]::new));
 		});
+	}
+
+	@GameTest(maxTicks = 1650)
+	public void anEndermanTakesABlockAndPutsItDown(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Digger", 0, -12);
+		Enderman enderman = stage.mob(EntityTypes.ENDERMAN, 0, 0, 0);
+		BlockPos dirt = stage.middle.offset(0, 1, 2), stone = stage.middle.offset(0, 1, -2), guarded = stage.middle.offset(-2, 1, 0);
+		for (BlockPos pos : List.of(dirt, guarded)) stage.level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+		stage.level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+		PlayerBlockBreakEvents.BEFORE.register((level, who, pos, state, holds) -> !(level == stage.level && pos.equals(guarded)));
+		stage.be(player, enderman);
+		stage.after(5, () -> strikeAt(player, enderman, stone));
+		stage.after(8, () -> stage.check(enderman.getCarriedBlock() == null && stage.level.getBlockState(stone).is(Blocks.STONE), "it took stone, which no enderman does"));
+		stage.after(30, () -> strikeAt(player, enderman, guarded));
+		stage.after(33, () -> stage.check(enderman.getCarriedBlock() == null && stage.level.getBlockState(guarded).is(Blocks.DIRT), "it took what its player may not break"));
+		stage.after(55, () -> strikeAt(player, enderman, dirt));
+		stage.after(58, () -> stage.check(stage.level.getBlockState(dirt).isAir() && enderman.getCarriedBlock() != null && enderman.getCarriedBlock().is(Blocks.DIRT), "it did not take the dirt, and holds " + enderman.getCarriedBlock()));
+		stage.after(80, () -> strikeAt(player, enderman, stone));
+		stage.after(83, () -> stage.check(enderman.getCarriedBlock() == null && stage.level.getBlockState(stone.south()).is(Blocks.DIRT), "it did not put the dirt down against the stone, and holds " + enderman.getCarriedBlock()));
+		stage.after(84, () -> stage.done(player));
+	}
+
+	/** The test's own data has endermen hold oak slabs and barrels, as other mods' has them hold theirs. */
+	@GameTest(maxTicks = 1650)
+	public void anEndermanTakesNothingItCannotGiveBackWhole(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Halver", 0, -12);
+		Enderman enderman = stage.mob(EntityTypes.ENDERMAN, 0, 0, 0);
+		BlockState pair = Blocks.OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+		Map<BlockPos, BlockState> whole = Map.of(stage.middle.offset(0, 1, 2), pair, stage.middle.offset(0, 1, -2), Blocks.BARREL.defaultBlockState());
+		BlockPos one = stage.middle.offset(2, 1, 0);
+		whole.forEach(stage.level::setBlockAndUpdate);
+		stage.level.setBlockAndUpdate(one, Blocks.OAK_SLAB.defaultBlockState());
+		stage.be(player, enderman);
+		List<BlockState> taken = new ArrayList<>();
+		int ticks = 5;
+		for (BlockPos pos : whole.keySet()) {
+			stage.after(ticks, () -> strikeAt(player, enderman, pos));
+			stage.after(ticks + 3, () -> {
+				if (stage.level.getBlockState(pos) != whole.get(pos) || enderman.getCarriedBlock() != null) taken.add(whole.get(pos));
+				enderman.setCarriedBlock(null);
+			});
+			ticks += 25;
+		}
+		stage.after(ticks, () -> {
+			stage.check(taken.isEmpty(), "it took " + taken);
+			Vec3 way = Vec3.atBottomCenterOf(one).add(0, 0.25, 0).subtract(enderman.getEyePosition());
+			player.forceSetRotation((float) Math.toDegrees(Math.atan2(-way.x, way.z)), false, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), false);
+			Controls.took(player, Controls.Click.LEFT);
+		});
+		stage.after(ticks + 3, () -> {
+			stage.check(stage.level.getBlockState(one).isAir() && enderman.getCarriedBlock() != null && enderman.getCarriedBlock().is(Blocks.OAK_SLAB), "it did not take a single slab, and holds " + enderman.getCarriedBlock());
+			stage.done(player);
+		});
+	}
+
+	private static void strikeAt(ServerPlayer player, Mob mob, BlockPos at) {
+		Vec3 way = Vec3.atCenterOf(at).subtract(mob.getEyePosition());
+		player.forceSetRotation((float) Math.toDegrees(Math.atan2(-way.x, way.z)), false, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), false);
+		Controls.took(player, Controls.Click.LEFT);
 	}
 
 	private static int ages(Stage stage) {

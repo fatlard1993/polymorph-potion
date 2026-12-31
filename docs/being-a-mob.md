@@ -8,7 +8,7 @@ Throw a polymorph potion so that it splashes both you and a mob, and you are beh
 | Sprint | Hurries it |
 | Jump | Jumps, or climbs if it flies or swims |
 | Look | Turns its head. Flying and swimming mobs go up and down with it |
-| Left click | Its ordinary attack |
+| Left click | Its ordinary attack. An enderman with nobody in reach takes the block you look at, or puts down the one it holds |
 | Right click, or swap hands | The thing only it can do |
 | Hold sneak | Back to yourself |
 
@@ -33,7 +33,7 @@ The mob is made for you, so nothing is left of it afterwards: no drops, and no m
 ## What a right click does
 
 - **Creepers** light their fuse. The bang is real.
-- **Endermen** teleport to where you look.
+- **Endermen** teleport to where you look. Their left click also carries blocks: only the kinds endermen take, never a double slab or something with contents, only where you could break or place one yourself, and not where the `mob_griefing` rule is off.
 - **Anything else that fights** uses its own attacks for a few seconds on whatever you look at: blazes throw fire, ghasts shoot, guardians charge their beam.
 - **Chickens** lay an egg, one every 30 seconds.
 - **Sheep** eat the grass they stand on, and their wool grows back.

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -115,7 +116,8 @@ final class Control {
 		bar.addPlayer(player);
 		player.sendOverlayMessage(dream
 			? Main.say("dream.keys", "You dream you are a %s. Left click and right click do what it does", mob.getType().getDescription())
-			: Main.say("keys", "Left click attacks. Right click or %s: %s",
+			: Main.say(mob instanceof Enderman ? "keys.enderman" : "keys",
+				mob instanceof Enderman ? "Left click attacks, or takes and puts down a block. Right click or %s: %s" : "Left click attacks. Right click or %s: %s",
 				net.minecraft.network.chat.Component.keybind("key.swapOffhand"), Moves.name(this)));
 	}
 

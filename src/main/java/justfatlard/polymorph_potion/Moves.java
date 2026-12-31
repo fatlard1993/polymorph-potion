@@ -69,6 +69,7 @@ final class Moves {
 		mob.swingForAttack(InteractionHand.MAIN_HAND);
 		LivingEntity struck = control.dream || !mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? null
 			: lookedAt(control, reach(mob));
+		if (struck == null && mob instanceof Enderman enderman && Carrying.takeOrPut(control, enderman)) return;
 		if (struck == null || !mob.doHurtTarget(level, struck)) mob.playAmbientSound();
 	}
 

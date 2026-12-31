@@ -18,13 +18,16 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Being a fox with a real client: thrown, walked and barked with real keys, and pictured looking back at one's own body. */
 public final class Showcase implements FabricClientGameTest {
 	private static Mob fox;
+	private static Enderman taker;
 	/** All that is wrong, told at the end: one look with a real client is dear. */
 	private static final List<String> WRONG = new CopyOnWriteArrayList<>();
 
@@ -157,8 +160,45 @@ public final class Showcase implements FabricClientGameTest {
 				Control control = Controls.of(connection.getServerPlayer());
 				check(control != null && control.mob.getType() == EntityTypes.CHICKEN, "a potion drunk with the use key did not make them a chicken: in hand " + connection.getServerPlayer().getMainHandItem());
 			});
+			enderman(context, server, connection);
 		}
 		if (!WRONG.isEmpty()) throw new AssertionError(String.join("; ", WRONG));
+	}
+
+	/** Takes a block with the attack key, is seen holding it, and puts it down with the same key. */
+	private static void enderman(ClientGameTestContext context, TestServerContext server, TestServerConnection connection) {
+		BlockPos dirt = server.computeOnServer(s -> {
+			ServerPlayer player = connection.getServerPlayer();
+			if (Controls.of(player) instanceof Control control) Controls.end(control, Controls.Ending.STOPPED);
+			ServerLevel level = s.overworld();
+			BlockPos at = Pictures.ground(level, player.getBlockX(), player.getBlockZ() + 4);
+			taker = (Enderman) put(level, EntityTypes.ENDERMAN, at.getX(), at.getZ());
+			level.setBlockAndUpdate(at.south(2), Blocks.DIRT.defaultBlockState());
+			check(Controls.start(player, taker, Main.TICKS[0]), "could not be the enderman");
+			return at.south(2);
+		});
+		context.waitTicks(20);
+		Vec3 way = server.computeOnServer(s -> Vec3.atCenterOf(dirt).subtract(taker.getEyePosition()));
+		context.getInput().lookAt((float) Math.toDegrees(Math.atan2(-way.x, way.z)), (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())));
+		context.waitTicks(5);
+		context.getInput().pressKey(options -> options.keyAttack);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> s.overworld().getBlockState(dirt).isAir() && taker.getCarriedBlock() != null && taker.getCarriedBlock().is(Blocks.DIRT)),
+			"the attack key did not have the enderman take the dirt");
+		context.runOnClient(client -> {
+			check(client.level.getBlockState(dirt).isAir(), "the client still sees the dirt it took");
+			client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+		});
+		context.waitTicks(15);
+		context.takeScreenshot("enderman-with-dirt");
+		context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		context.waitTicks(5);
+		context.getInput().pressKey(options -> options.keyAttack);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> taker.getCarriedBlock() == null), "the attack key did not have it put the dirt down");
+		context.runOnClient(client -> check(BlockPos.betweenClosedStream(dirt.offset(-2, -1, -2), dirt.offset(2, 1, 2)).anyMatch(pos -> client.level.getBlockState(pos).is(Blocks.DIRT)),
+			"the client does not see the dirt put down"));
+		context.takeScreenshot("enderman-put-down");
 	}
 
 	private static void hearts(net.minecraft.client.Minecraft client, float health, float most, String when) {

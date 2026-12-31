@@ -17,6 +17,7 @@
 	"message.polymorph-potion-justfatlard.dream.keys": "You dream you are a %s. Left click and right click do what it does",
 	"message.polymorph-potion-justfatlard.dream.told": "That %s was %s, dreaming.",
 	"message.polymorph-potion-justfatlard.keys": "Left click attacks. Right click or %s: %s",
+	"message.polymorph-potion-justfatlard.keys.enderman": "Left click attacks, or takes and puts down a block. Right click or %s: %s",
 	"message.polymorph-potion-justfatlard.move.blue_skull": "Blue Skull",
 	"message.polymorph-potion-justfatlard.move.boom": "Sonic Boom",
 	"message.polymorph-potion-justfatlard.move.breath": "Breathe",

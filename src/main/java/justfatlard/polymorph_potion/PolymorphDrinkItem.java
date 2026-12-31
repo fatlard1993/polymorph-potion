@@ -147,7 +147,9 @@ public final class PolymorphDrinkItem extends Item {
 		if (kind == null || refusal(player, stack) != null || !(stack.getItem() instanceof PolymorphDrinkItem drink)) return false;
 		Mob mob = make(player.level(), kind, player.position(), player.getYRot());
 		if (mob == null) return false;
-		if (Controls.startMade(player, mob, drink.ticks)) return true;
+		// It is what they leave behind, however far off that is.
+		mob.setPersistenceRequired();
+		if (Controls.startNew(player, mob, drink.ticks)) return true;
 		mob.discard();
 		return false;
 	}

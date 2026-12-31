@@ -33,9 +33,9 @@ public abstract class EntityMixin {
 		if (Controls.controlled((Entity) (Object) this)) cir.setReturnValue(false);
 	}
 
-	/** A mob made for somebody is not in the world a crash leaves behind. */
+	/** A dream's mob is not in the world a crash leaves behind. */
 	@Inject(method = "shouldBeSaved", at = @At("HEAD"), cancellable = true)
-	private void polymorph$onlyMade(CallbackInfoReturnable<Boolean> cir) {
-		if (Controls.made((Entity) (Object) this)) cir.setReturnValue(false);
+	private void polymorph$onlyDreamt(CallbackInfoReturnable<Boolean> cir) {
+		if (Controls.dreamed((Entity) (Object) this)) cir.setReturnValue(false);
 	}
 }

@@ -116,7 +116,7 @@ final class Stage {
 	/** Everybody off, and the floor's own creatures gone, though not a dreamer's from another floor: a dream picks its host from everybody on. */
 	void done(ServerPlayer... players) {
 		for (ServerPlayer player : players) ServerSmoke.leave(player);
-		level.getEntitiesOfClass(Mob.class, new AABB(middle).inflate(24), mob -> !Controls.made(mob)).forEach(Mob::discard);
+		level.getEntitiesOfClass(Mob.class, new AABB(middle).inflate(24), mob -> !Controls.dreamed(mob)).forEach(Mob::discard);
 		helper.succeed();
 	}
 }

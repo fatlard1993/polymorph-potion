@@ -73,10 +73,6 @@ public final class Controls {
 		return control != null && control.dream;
 	}
 
-	public static boolean made(Entity entity) {
-		return !BY_MOB.isEmpty() && entity instanceof Mob mob && !mob.level().isClientSide() && of(mob) instanceof Control control && control.made;
-	}
-
 	/** What the hearts of a player with this many of their own are to say. */
 	public static float hearts(ServerPlayer player, float own) {
 		return of(player) instanceof Control control ? control.hearts() : own;
@@ -127,19 +123,19 @@ public final class Controls {
 	}
 
 	static boolean start(ServerPlayer player, Mob mob, int ticks) {
+		return start(player, mob, ticks, false, Refusals.cherished(mob), null);
+	}
+
+	/** As a mob new to the world, which has nowhere to be put back to. */
+	static boolean startNew(ServerPlayer player, Mob mob, int ticks) {
 		return start(player, mob, ticks, false, false, null);
 	}
 
-	/** As a mob made for it. */
-	static boolean startMade(ServerPlayer player, Mob mob, int ticks) {
-		return start(player, mob, ticks, false, true, null);
-	}
-
 	static boolean dream(ServerPlayer player, Mob mob, int ticks, @Nullable BlockPos bed) {
-		return start(player, mob, ticks, true, true, bed);
+		return start(player, mob, ticks, true, false, bed);
 	}
 
-	private static boolean start(ServerPlayer player, Mob mob, int ticks, boolean dream, boolean made, @Nullable BlockPos bed) {
+	private static boolean start(ServerPlayer player, Mob mob, int ticks, boolean dream, boolean cherished, @Nullable BlockPos bed) {
 		if (of(player) != null || of(mob) != null) return false;
 		ServerLevel level = (ServerLevel) mob.level();
 		if (player.containerMenu != player.inventoryMenu) player.closeContainer();
@@ -157,7 +153,7 @@ public final class Controls {
 			drop(body);
 			return false;
 		}
-		Control control = new Control(player, mob, body, seat, ticks, dream, made);
+		Control control = new Control(player, mob, body, seat, ticks, dream, cherished);
 		body.fall();
 		player.setAttached(Away.BODY, home);
 		BY_PLAYER.put(player.getUUID(), control);
@@ -243,7 +239,7 @@ public final class Controls {
 		if (!mob.isRemoved()) {
 			Moves.settle(control);
 			// First, or one still where its player lay down is in the way of their coming back there.
-			if (control.made) vanish(mob);
+			if (control.dream) vanish(mob);
 		}
 		Home home = player.removeAttached(Away.BODY);
 		boolean gone = control.body.isRemoved();
@@ -310,9 +306,9 @@ public final class Controls {
 		return true;
 	}
 
-	/** Whether the mob dies of it. A cherished one does not, and one made for them is only gone. */
+	/** Whether the mob dies of it. A cherished one does not, and one that was dreamt is only gone. */
 	private static boolean dies(Control control) {
-		if (!control.cherished && !control.made) return true;
+		if (!control.cherished && !control.dream) return true;
 		control.mob.setHealth(1F);
 		end(control, Ending.MOB_DIED);
 		return false;

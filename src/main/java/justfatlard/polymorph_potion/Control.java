@@ -34,8 +34,6 @@ final class Control {
 	final Seat seat;
 	final Body body;
 	final boolean dream;
-	/** Made to be them, and gone with them: a dream's mob, or a drink's. */
-	final boolean made;
 	/** Their game can leave out the mob they look from, and draw it as them from outside: only then are they sent it. */
 	final boolean seesItself;
 	/** Kept from dying, and put back where it was. */
@@ -57,16 +55,15 @@ final class Control {
 	private double size;
 	private float hearts, mostHearts;
 
-	Control(ServerPlayer player, Mob mob, Body body, Seat seat, int length, boolean dream, boolean made) {
+	Control(ServerPlayer player, Mob mob, Body body, Seat seat, int length, boolean dream, boolean cherished) {
 		this.player = player;
 		this.mob = mob;
 		this.body = body;
 		this.seat = seat;
 		this.length = this.left = length;
 		this.dream = dream;
-		this.made = made;
+		this.cherished = cherished;
 		seesItself = PandoricalApi.disguises().canInhabit(player);
-		cherished = !made && Refusals.cherished(mob);
 		air = player.getAirSupply();
 		fire = player.getRemainingFireTicks();
 		bar = new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);

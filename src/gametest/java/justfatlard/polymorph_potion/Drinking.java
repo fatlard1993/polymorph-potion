@@ -12,7 +12,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -20,7 +19,6 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The potion drunk: brewed with an egg or a head, and what it makes of whoever drinks it. */
@@ -73,12 +71,38 @@ public class Drinking {
 			Control control = Controls.of(player);
 			stage.check(control != null && control.mob.getType() == EntityTypes.SHEEP, "drank to be a sheep, and is " + (control == null ? "nobody" : control.mob));
 			stage.check(control.left > Main.TICKS[0] && control.left <= Main.TICKS[1], "the second strength lasts " + control.left + " ticks");
-			stage.check(!control.mob.shouldBeSaved(), "a drink's sheep would be saved with the world");
-			Mob sheep = control.mob;
-			sheep.hurtServer(stage.level, stage.level.damageSources().generic(), 1000F);
-			stage.check(Controls.of(player) == null && sheep.isRemoved(), "killed, and a sheep still");
-			stage.check(player.position().distanceTo(at) < 1 && player.getHealth() == player.getMaxHealth(), "not back unhurt: " + player.position());
-			stage.check(stage.level.getEntitiesOfClass(ItemEntity.class, new AABB(stage.middle).inflate(12)).isEmpty(), "a drink's sheep left something behind");
+			stage.check(control.mob.shouldBeSaved() && control.mob.isPersistenceRequired(), "a drink's sheep is not one that lasts");
+			stage.check(control.body.isAlive() && control.body.position().distanceTo(at) < 1.5, "no body lies where they drank it");
+			Stage.press(player, Stage.AHEAD);
+		});
+		Mob[] sheep = new Mob[1];
+		stage.after(63, () -> {
+			sheep[0] = Controls.of(player).mob;
+			Vec3 left = sheep[0].position();
+			stage.check(left.distanceTo(at) > 3, "the sheep went only to " + left);
+			Controls.end(Controls.of(player), Controls.Ending.OVER);
+			stage.check(sheep[0].isAlive() && sheep[0].position().distanceTo(left) < 0.1, "no sheep stands where they left off: " + sheep[0]);
+			stage.check(player.position().distanceTo(at) < 1.5 && player.getHealth() == player.getMaxHealth(), "not back unhurt: " + player.position());
+			player.setItemInHand(InteractionHand.MAIN_HAND, Main.DRINKS.getFirst().of(EntityTypes.VILLAGER));
+			player.getMainHandItem().finishUsingItem(stage.level, player);
+		});
+		// Over where it began, with the villager standing on the body; and one that dies is dead, villager or not.
+		stage.after(66, () -> {
+			Mob villager = Controls.of(player).mob;
+			Controls.end(Controls.of(player), Controls.Ending.STOPPED);
+			stage.check(villager.isAlive() && player.position().distanceTo(at) < 2.5, "ended at once, they are at " + player.position() + ", and " + villager);
+			villager.discard();
+			player.setItemInHand(InteractionHand.MAIN_HAND, Main.DRINKS.getFirst().of(EntityTypes.VILLAGER));
+			player.getMainHandItem().finishUsingItem(stage.level, player);
+		});
+		stage.after(69, () -> {
+			Mob villager = Controls.of(player).mob;
+			villager.hurtServer(stage.level, stage.level.damageSources().generic(), 1000F);
+			stage.check(Controls.of(player) == null || !villager.isAlive(), "killed, and a villager still");
+			stage.check(!villager.isAlive(), "the villager they drank to be did not die");
+		});
+		stage.after(72, () -> {
+			stage.check(Controls.of(player) == null && player.getHealth() == player.getMaxHealth(), "not back unhurt from the dead villager");
 			stage.done(player, cramped);
 		});
 	}

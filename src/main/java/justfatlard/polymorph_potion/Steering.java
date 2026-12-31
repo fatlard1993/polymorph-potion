@@ -48,6 +48,11 @@ public final class Steering {
 		mob.setNoActionTime(0);
 		mob.getSensing().tick();
 		boolean acting = Moves.tick(control);
+		boolean still = control.doing != null && control.doing.still(), loose = control.doing != null && control.doing.loose();
+		if (still) {
+			way = Vec3.ZERO;
+			keys = Input.EMPTY;
+		}
 		if (acting) access.polymorph$goals().tick();
 		mob.getNavigation().stop();
 
@@ -61,7 +66,7 @@ public final class Steering {
 		}
 		if (mob instanceof Squid squid) {
 			((SquidAccess) squid).polymorph$setMovementVector(way.scale(0.2 * pace));
-		} else if (pushed) {
+		} else if (pushed && !loose && !(still && mob instanceof Bat)) {
 			push(mob, way, pace);
 		} else {
 			mob.getMoveControl().tick();

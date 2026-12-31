@@ -40,6 +40,14 @@ The mob is made for you, so nothing is left of it afterwards: no drops, and no m
 - **Foxes** pounce to where you look, and bite what they land on.
 - **Goats** lower their head for a second, then charge. What they hit goes flying, and a hard wall can cost them a horn.
 - **Horses, donkeys and mules** leap ahead. **Camels** dash.
+- **Armadillos** roll up, and blows do half to them. **Axolotls** play dead in water, and heal. **Bats** hang from a ceiling up to three blocks over them. Each until you move or click again.
+- **Bees** gather nectar beside a flower. Then each click grows the crops just under them by a stage, ten crops to a load.
+- **Frogs** pull in what they look at with their tongue, and swallow what frogs eat. A small magma cube leaves a froglight.
+- **Dolphins** leap out of the water, and players swimming near get their speed for a few seconds.
+- **Squid** squirt ink and shoot off where they look.
+- **Pufferfish** puff up for a few seconds, and poison what touches them.
+- **Ravagers** roar, which hurts and throws back whatever is within four blocks.
+- **Parrots** copy the sound of a monster near them.
 - **Everything else** makes its noise.
 
 Shulkers cannot walk, so jump makes one teleport instead.

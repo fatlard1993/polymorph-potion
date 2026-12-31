@@ -9,6 +9,7 @@
 	"entrypoints": {
 		"fabric-gametest": [
 			"justfatlard.polymorph_potion.Being",
+			"justfatlard.polymorph_potion.Doing",
 			"justfatlard.polymorph_potion.Drinking",
 			"justfatlard.polymorph_potion.Refusing",
 			"justfatlard.polymorph_potion.Ending",

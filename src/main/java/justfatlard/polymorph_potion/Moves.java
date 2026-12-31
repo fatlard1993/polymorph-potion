@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Enderman;
@@ -81,6 +82,11 @@ final class Moves {
 	}
 
 	static void move(Control control) {
+		if (control.doing != null && control.doing.still()) {
+			stopDoing(control);
+			control.moveWait = BETWEEN_BLOWS;
+			return;
+		}
 		if (control.moveWait > 0 || control.doing != null) return;
 		control.moveWait = BETWEEN_MOVES;
 		Mob mob = control.mob;
@@ -120,6 +126,7 @@ final class Moves {
 		if (control.attackWait > 0) control.attackWait--;
 		if (control.moveWait > 0) control.moveWait--;
 		if (control.eggWait > 0) control.eggWait--;
+		if (control.doing == null && control.mob instanceof Armadillo armadillo && armadillo.isScared()) control.doing = Tricks.rolled(control, armadillo);
 		if (control.doing != null && !control.doing.tick()) stopDoing(control);
 		if (control.acting <= 0) return false;
 		if (--control.acting == 0 || control.target == null || !control.target.isAlive()) {
@@ -167,7 +174,7 @@ final class Moves {
 			ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, control.mob));
 	}
 
-	private static @Nullable LivingEntity lookedAt(Control control, double far) {
+	static @Nullable LivingEntity lookedAt(Control control, double far) {
 		Mob mob = control.mob;
 		Vec3 eyes = mob.getEyePosition();
 		Vec3 to = look(control, far).getLocation();

@@ -12,18 +12,28 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.EatBlockGoal;
+import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** What a right click does for the animals with something of their own to do. */
+/** What a right click does for the kinds with something of their own to do besides fighting. */
 final class AnimalMoves {
 	private AnimalMoves() {}
 
@@ -34,6 +44,16 @@ final class AnimalMoves {
 
 		/** However it ended, also halfway. */
 		default void stop() {}
+
+		/** Held where it is meanwhile. */
+		default boolean still() {
+			return false;
+		}
+
+		/** Going by its own momentum meanwhile, even one that is otherwise pushed along. */
+		default boolean loose() {
+			return false;
+		}
 	}
 
 	private static final int BETWEEN_EGGS = 600, BETWEEN_DASHES = 60;
@@ -51,6 +71,16 @@ final class AnimalMoves {
 			case Llama llama -> null;
 			case Camel camel -> Main.say("move.dash", "Dash");
 			case AbstractHorse horse -> Main.say("move.leap", "Leap");
+			case Armadillo armadillo -> Main.say("move.roll", "Roll Up");
+			case Axolotl axolotl -> Main.say("move.play_dead", "Play Dead");
+			case Bat bat -> Main.say("move.hang", "Hang");
+			case Bee bee when !control.dream -> bee.hasNectar() ? Main.say("move.pollinate", "Pollinate") : Main.say("move.nectar", "Gather Nectar");
+			case Dolphin dolphin -> Main.say("move.leap", "Leap");
+			case Frog frog -> Main.say("move.tongue", "Tongue");
+			case Parrot parrot -> Main.say("move.imitate", "Imitate");
+			case Pufferfish fish -> Main.say("move.puff", "Puff Up");
+			case Ravager ravager when !control.dream -> Main.say("move.roar", "Roar");
+			case Squid squid -> Main.say("move.ink", "Squirt Ink");
 			default -> null;
 		};
 	}
@@ -64,6 +94,16 @@ final class AnimalMoves {
 			case Goat goat -> ram(control, goat);
 			case Llama llama -> false;
 			case AbstractHorse horse -> leap(control, horse);
+			case Armadillo armadillo -> Tricks.roll(control, armadillo);
+			case Axolotl axolotl -> Tricks.playDead(control, axolotl);
+			case Bat bat -> Tricks.hang(control, bat);
+			case Bee bee when !control.dream -> Tricks.pollinate(control, bee);
+			case Dolphin dolphin -> Tricks.breach(control, dolphin);
+			case Frog frog -> Tricks.tongue(control, frog);
+			case Parrot parrot -> Tricks.imitate(parrot);
+			case Pufferfish fish -> Tricks.puff(control, fish);
+			case Ravager ravager -> Tricks.roar(control, ravager);
+			case Squid squid -> Tricks.ink(control, squid);
 			default -> false;
 		};
 	}

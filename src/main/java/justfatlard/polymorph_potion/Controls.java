@@ -75,6 +75,11 @@ public final class Controls {
 		return !BY_MOB.isEmpty() && entity instanceof Mob mob && !mob.level().isClientSide() && of(mob) instanceof Control control && control.made;
 	}
 
+	/** What the hearts of a player with this many of their own are to say. */
+	public static float hearts(ServerPlayer player, float own) {
+		return of(player) instanceof Control control ? control.hearts() : own;
+	}
+
 	/** A controlling player is sent to nobody, and their mob to everybody but them, unless their game knows it is them. */
 	public static boolean hidden(Entity entity, ServerPlayer from) {
 		if (BY_PLAYER.isEmpty()) return false;

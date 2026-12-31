@@ -17,6 +17,7 @@
 		"MobMixin",
 		"PacketsMixin",
 		"PlayerMixin",
+		"ServerPlayerMixin",
 		"ShulkerAccess",
 		"SquidAccess",
 		"TrackedEntityAccess",

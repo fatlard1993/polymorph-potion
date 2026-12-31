@@ -12,7 +12,7 @@ Throw a polymorph potion so that it splashes both you and a mob, and you are beh
 | Right click, or swap hands | The thing only it can do |
 | Hold sneak | Back to yourself |
 
-The item in your hand is only a label for what a right click does. Your own things stay with your body, and nothing you walk over is picked up.
+The item in your hand is only a label for what a right click does. The hearts you see are the mob's; one with more than two rows of them is shown as its share of two. Your own things stay with your body, and nothing you walk over is picked up.
 
 Turning is slightly behind your keys on a slow connection, because the mob is really there and the server moves it.
 

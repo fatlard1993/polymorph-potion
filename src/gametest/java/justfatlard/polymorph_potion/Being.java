@@ -49,6 +49,8 @@ public class Being {
 			stage.check(!cow.broadcastToPlayer(player), "its controller is sent the mob their eyes are inside of");
 			stage.check(cow.broadcastToPlayer(other), "somebody else is not sent the mob");
 			stage.check(!player.broadcastToPlayer(other), "somebody else sees the player riding along");
+			cow.setHealth(4F);
+			stage.check(Controls.hearts(player, 20F) == 4F && player.getHealth() == 20F, "a cow with 4 health shows " + Controls.hearts(player, 20F) + ", on a player with " + player.getHealth());
 			stage.check(player.getInventory().getItem(3).getCount() == 5, "being a cow cost them what they carry");
 			stage.check(player.getInventory().countItem(Items.EMERALD) == 0, "a cow's controller picked up what it walked over");
 			Body body = Controls.of(player).body;

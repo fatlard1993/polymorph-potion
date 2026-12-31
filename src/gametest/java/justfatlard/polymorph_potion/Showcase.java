@@ -84,6 +84,11 @@ public final class Showcase implements FabricClientGameTest {
 				check(!client.player.getMainHandItem().isEmpty(), "nothing in hand says what a right click does");
 			});
 
+			context.runOnClient(client -> hearts(client, fox.getHealth(), fox.getMaxHealth(), "as the fox"));
+			server.runOnServer(s -> fox.setHealth(3F));
+			context.waitTicks(5);
+			context.runOnClient(client -> hearts(client, 3F, fox.getMaxHealth(), "as the fox, hurt"));
+
 			// Away from the body with the forward key, then round to look at it.
 			Vec3 from = server.computeOnServer(s -> fox.position());
 			context.getInput().lookAt(0F, 0F);
@@ -135,6 +140,7 @@ public final class Showcase implements FabricClientGameTest {
 			});
 			context.runOnClient(client -> {
 				check(!client.player.isPassenger(), "the client thinks it is riding still");
+				hearts(client, 20F, 20F, "themselves again");
 				check(client.player.getMainHandItem().isEmpty(), "the fox's egg is still in their hand");
 				check(client.level.getEntity(fox.getId()) != null && drawn(client, fox.getId()), "the fox did not come back into view");
 				check(drawn(client, client.player.getId()), "they are not drawn as themselves again");
@@ -150,6 +156,11 @@ public final class Showcase implements FabricClientGameTest {
 			});
 		}
 		if (!WRONG.isEmpty()) throw new AssertionError(String.join("; ", WRONG));
+	}
+
+	private static void hearts(net.minecraft.client.Minecraft client, float health, float most, String when) {
+		check(client.player.getHealth() == health && client.player.getMaxHealth() == most,
+			when + ", the hearts shown are " + client.player.getHealth() + " of " + client.player.getMaxHealth() + ", not " + health + " of " + most);
 	}
 
 	/** Whether it would be drawn, asked with a view that takes in everything. */

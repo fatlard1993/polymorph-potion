@@ -6,6 +6,7 @@ import justfatlard.pandorical.api.PandoricalApi;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +25,8 @@ import org.jspecify.annotations.Nullable;
 
 /** One player being one mob: what has to be put right again when it ends, and what they see meanwhile. */
 final class Control {
+	/** Two rows of hearts. What has more is shown as a share of these. */
+	private static final float MOST_HEARTS = 40;
 	private static final Identifier MODIFIER = Main.id("controlling");
 
 	final ServerPlayer player;
@@ -51,6 +54,7 @@ final class Control {
 	int stuck;
 	boolean jumped;
 	private double size;
+	private float hearts, mostHearts;
 
 	Control(ServerPlayer player, Mob mob, Body body, Seat seat, int length, boolean dream, boolean made) {
 		this.player = player;
@@ -77,6 +81,26 @@ final class Control {
 		modify(Attributes.ENTITY_INTERACTION_RANGE, -1);
 	}
 
+	/** The mob's health in hearts to show, never none: a game shown none thinks its player dead. */
+	float hearts() {
+		return Math.max(1, mob.getHealth() * Math.min(1, MOST_HEARTS / mob.getMaxHealth()));
+	}
+
+	private void showHearts() {
+		float most = Math.min(MOST_HEARTS, mob.getMaxHealth());
+		if (most != mostHearts) tellMostHearts(mostHearts = most);
+		if (hearts() == hearts) return;
+		hearts = hearts();
+		player.resetSentInfo();
+	}
+
+	/** Only told, so that their own body keeps what health it has. */
+	private void tellMostHearts(float most) {
+		AttributeInstance told = new AttributeInstance(Attributes.MAX_HEALTH, changed -> {});
+		told.setBaseValue(most);
+		player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), List.of(told)));
+	}
+
 	private void modify(Holder<Attribute> attribute, double by) {
 		AttributeInstance instance = player.getAttribute(attribute);
 		if (instance == null) return;
@@ -87,6 +111,7 @@ final class Control {
 
 	void show() {
 		shape();
+		showHearts();
 		showHotbar();
 		tellTime();
 		bar.addPlayer(player);
@@ -99,6 +124,7 @@ final class Control {
 	/** Follows the mob, whose eyes move as it grows, lies down or stoops. */
 	void follow() {
 		if (Math.abs(Seat.size(mob) - size) > 0.01) shape();
+		showHearts();
 		seat.follow(mob);
 		seat.positionRider(player);
 		player.setAirSupply(player.getMaxAirSupply());
@@ -133,6 +159,8 @@ final class Control {
 			AttributeInstance instance = player.getAttribute(attribute);
 			if (instance != null) instance.removeModifier(MODIFIER);
 		}
+		tellMostHearts(player.getMaxHealth());
+		player.resetSentInfo();
 		player.setAirSupply(air);
 		player.setRemainingFireTicks(fire);
 		player.inventoryMenu.sendAllDataToRemote();

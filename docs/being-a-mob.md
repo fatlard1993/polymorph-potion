@@ -8,7 +8,7 @@ Throw a polymorph potion so that it splashes both you and a mob, and you are beh
 | Sprint | Hurries it |
 | Jump | Jumps, or climbs if it flies or swims |
 | Look | Turns its head. Flying and swimming mobs go up and down with it |
-| Left click | Its ordinary attack. An enderman with nobody in reach takes the block you look at, or puts down the one it holds |
+| Left click | Its ordinary attack. An enderman with nobody in reach takes the block you look at, or puts down the one it holds. Double slabs, blocks that hold things and other people's glued blocks stay put |
 | Right click, or swap hands | The thing only it can do |
 | Hold sneak | Back to yourself |
 

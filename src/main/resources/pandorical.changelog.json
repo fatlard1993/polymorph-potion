@@ -6,6 +6,16 @@
     "Some nights you dream you are a mob near somebody else. Dreamers can visit you too, unless you turn that off in the settings."
   ],
   "versions": {
+    "1.0.1": [
+      "F5 shows you as the mob you are.",
+      "The hearts you see while you are a mob are the mob's.",
+      "Right click as an animal does what that animal does: a chicken lays, a sheep grazes, a fox pounces, a goat rams, a horse leaps.",
+      "What goes by where you stand, like the Poopsmith's pile, works as every mob and no longer ends up in the floor as some.",
+      "Ten more mobs have a right click of their own, among them the bee, the frog, the dolphin, the bat and the ravager.",
+      "You can be nearly any mob now: named ones, villagers at work, the wither, wild dragons and stone giants.",
+      "Camels, sniffers, turtles, frogs and axolotls no longer crawl or stand still on land when you are one.",
+      "Right click as a ghast, shulker, breeze, warden or guardian does what it is known for, from fireball to sonic boom."
+    ],
     "1.0.0": [
       "A potion that lets you be the mob you throw it at: walk, hop or fly as it does, and use its attacks.",
       "A potion to drink, brewed with a spawn egg or a mob's head, that turns you into that kind of mob.",

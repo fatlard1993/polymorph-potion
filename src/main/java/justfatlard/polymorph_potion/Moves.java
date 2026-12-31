@@ -18,7 +18,9 @@ import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -37,8 +39,8 @@ final class Moves {
 	private Moves() {}
 
 	private static final int BETWEEN_BLOWS = 20, BETWEEN_SHOTS = 30, BETWEEN_MOVES = 40;
-	/** How long its own goals run at what it was pointed at: a ghast takes a second to charge, a guardian four. */
-	private static final int ACTS_FOR = 90;
+	/** How long its own goals run at what it was pointed at: a ghast takes a second to charge, a guardian four and a half. */
+	private static final int ACTS_FOR = 100;
 	private static final double SIGHT = 32;
 
 	static Component name(Control control) {
@@ -50,7 +52,7 @@ final class Moves {
 	}
 
 	private static boolean fights(Mob mob) {
-		return mob instanceof RangedAttackMob || mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
+		return mob instanceof RangedAttackMob || mob instanceof Ghast || mob instanceof Shulker || mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE);
 	}
 
 	static void attack(Control control) {
@@ -77,8 +79,9 @@ final class Moves {
 		return !(mob instanceof Drowned) || mob.getMainHandItem().is(Items.TRIDENT);
 	}
 
+	/** From its eyes, and one that stands tall can still hit what is at its feet. */
 	private static double reach(Mob mob) {
-		return mob.getBbWidth() / 2 + 2;
+		return mob.getBbWidth() / 2 + 2 + Math.max(0, mob.getEyeHeight() - 1.62);
 	}
 
 	static void move(Control control) {

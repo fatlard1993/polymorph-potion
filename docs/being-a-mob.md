@@ -48,6 +48,7 @@ The mob is made for you, so nothing is left of it afterwards: no drops, and no m
 - **Pufferfish** puff up for a few seconds, and poison what touches them.
 - **Ravagers** roar, which hurts and throws back whatever is within four blocks.
 - **Parrots** copy the sound of a monster near them.
+- **Wardens** boom, after a moment to gather it, and **breezes** shoot a wind charge.
 - **Withers** shoot a blue skull, the kind that breaks nearly anything. Left click shoots black ones. Its other heads leave people alone while you are it.
 - **[Wild dragons](https://github.com/fatlard1993/wild-dragons)** breathe on what you look at, and a gilded one dives at it. They still will not leave their roost far behind.
 - **Everything else** makes its noise.

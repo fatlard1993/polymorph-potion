@@ -5,6 +5,9 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -178,6 +181,41 @@ public class Doing {
 			stage.check(wither.getZ() - from[0] > 3, "told to go for three seconds, it went " + (wither.getZ() - from[0]));
 			stage.done(player);
 		});
+	}
+
+	/** The ones whose own thinking has to be got round before they do it, each at a cow of its own. */
+	@GameTest(maxTicks = 1650)
+	public void whatFightsFromAfarHitsWhatItIsPointedAt(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		Map<String, EntityType<? extends Mob>> kinds = Map.of("breeze", EntityTypes.BREEZE, "ghast", EntityTypes.GHAST, "shulker", EntityTypes.SHULKER, "warden", EntityTypes.WARDEN);
+		Map<String, Mob> cows = new TreeMap<>();
+		List<ServerPlayer> players = new ArrayList<>();
+		int x = -12;
+		for (String name : new TreeSet<>(kinds.keySet())) {
+			ServerPlayer player = stage.player(name, x, -12);
+			Mob mob = stage.mob(kinds.get(name), x, 0, -8);
+			Mob cow = stage.mob(EntityTypes.COW, x, 0, 0);
+			cow.setNoAi(true);
+			cows.put(name, cow);
+			players.add(player);
+			stage.be(player, mob);
+			Vec3 way = cow.getBoundingBox().getCenter().subtract(mob.getEyePosition());
+			player.forceSetRotation(0F, false, (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance())), false);
+			x += 8;
+		}
+		Set<String> struck = new TreeSet<>();
+		helper.onEachTick(() -> cows.forEach((name, cow) -> {
+			if (cow.getHealth() < cow.getMaxHealth()) struck.add(name);
+		}));
+		// A shulker's bullet finds its own way there, and takes its time.
+		for (int ticks = 5; ticks < 400; ticks += 110) stage.after(ticks, () -> players.forEach(Doing::click));
+		boolean[] over = new boolean[1];
+		helper.onEachTick(() -> {
+			if (over[0] || !struck.equals(kinds.keySet())) return;
+			over[0] = true;
+			stage.done(players.toArray(ServerPlayer[]::new));
+		});
+		stage.after(450, () -> stage.check(over[0], "only these struck theirs: " + struck));
 	}
 
 	@GameTest(maxTicks = 1650)

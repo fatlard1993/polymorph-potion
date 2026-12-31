@@ -1,14 +1,21 @@
 package justfatlard.polymorph_potion;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.fish.Pufferfish;
@@ -170,6 +177,36 @@ public class Doing {
 			stage.check(skulls[1] > 0, "a right click brought no blue skull");
 			stage.check(wither.getZ() - from[0] > 3, "told to go for three seconds, it went " + (wither.getZ() - from[0]));
 			stage.done(player);
+		});
+	}
+
+	@GameTest(maxTicks = 1650)
+	public void whatIsSlowOrSwimsGetsAboutOnLand(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		List<EntityType<? extends Mob>> kinds = List.of(EntityTypes.AXOLOTL, EntityTypes.CAMEL, EntityTypes.FROG, EntityTypes.SNIFFER, EntityTypes.TURTLE);
+		Map<Mob, Double> from = new LinkedHashMap<>();
+		List<ServerPlayer> players = new ArrayList<>();
+		int x = -12;
+		for (EntityType<? extends Mob> kind : kinds) {
+			players.add(stage.player("Walks" + players.size(), x, -12));
+			Mob mob = stage.mob(kind, x, 0, -8);
+			if (mob instanceof Camel camel) camel.sitDown();
+			from.put(mob, mob.getZ());
+			x += 6;
+		}
+		// In a world younger than it takes a camel to get up, none has got up yet.
+		stage.after(60, () -> {
+			Iterator<Mob> mobs = from.keySet().iterator();
+			for (ServerPlayer player : players) {
+				Mob mob = mobs.next();
+				stage.be(player, mob);
+				from.put(mob, mob.getZ());
+				Stage.press(player, Stage.AHEAD);
+			}
+		});
+		stage.after(121, () -> {
+			from.forEach((mob, z) -> stage.check(mob.getZ() - z > 3, "told to go for three seconds, " + mob + " went " + (mob.getZ() - z)));
+			stage.done(players.toArray(ServerPlayer[]::new));
 		});
 	}
 

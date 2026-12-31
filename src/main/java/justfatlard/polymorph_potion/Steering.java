@@ -8,11 +8,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Phantom;
@@ -30,6 +32,10 @@ public final class Steering {
 
 	private static final double SPRINT = 1.35;
 	private static final int STUCK = 10;
+	/** A speed below this is one the game makes up for elsewhere: a camel's is meant for a rider. */
+	private static final double SLOWEST = 0.2;
+	/** What swims by its own movement and walks only along a path. */
+	private static final float ASHORE = 0.2F;
 
 	/** False for a mob nobody controls, to think for itself. */
 	public static boolean steer(Mob mob) {
@@ -43,7 +49,7 @@ public final class Steering {
 		boolean flies = mob.isNoGravity() || mob instanceof Bat || mob instanceof Phantom || mob.getNavigation() instanceof FlyingPathNavigation
 			|| mob.getMoveControl() instanceof Ghast.GhastMoveControl;
 		Vec3 way = way(control, keys, swims || flies);
-		double pace = keys.sprint() ? SPRINT : 1;
+		double pace = (keys.sprint() ? SPRINT : 1) * quicker(mob);
 
 		mob.setNoActionTime(0);
 		mob.getSensing().tick();
@@ -70,6 +76,8 @@ public final class Steering {
 			((SquidAccess) squid).polymorph$setMovementVector(way.scale(0.2 * pace));
 		} else if (pushed && !loose && !(still && mob instanceof Bat)) {
 			push(mob, way, pace);
+		} else if (!swims && walksByPath(mob)) {
+			mob.setSpeed(way.lengthSqr() < 1.0E-4 ? 0F : (float) (ASHORE * pace));
 		} else {
 			mob.getMoveControl().tick();
 		}
@@ -101,6 +109,16 @@ public final class Steering {
 		// Told to go where it is, it stops, whatever a goal of its own has just asked for.
 		Vec3 to = still ? mob.position() : mob.position().add(way.scale(flies ? 4 : 2));
 		mob.getMoveControl().setWantedPosition(to.x, to.y, to.z, pace);
+	}
+
+	private static double quicker(Mob mob) {
+		if (!mob.getAttributes().hasAttribute(Attributes.MOVEMENT_SPEED)) return 1;
+		double speed = mob.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+		return speed > 0 && speed < SLOWEST && !mob.isNoGravity() && !mob.isInWater() ? SLOWEST / speed : 1;
+	}
+
+	private static boolean walksByPath(Mob mob) {
+		return mob instanceof Turtle || mob.getMoveControl() instanceof SmoothSwimmingMoveControl && mob.getNavigation() instanceof AmphibiousPathNavigation;
 	}
 
 	private static boolean slow(Control control, Vec3 way) {

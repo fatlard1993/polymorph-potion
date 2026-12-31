@@ -31,6 +31,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import org.jspecify.annotations.Nullable;
@@ -186,6 +187,7 @@ public final class Controls {
 			pet.setOrderedToSit(false);
 			pet.setInSittingPose(false);
 		}
+		if (mob instanceof Camel camel) camel.standUpInstantly();
 		// Whoever is trading with it is shown out.
 		if (mob instanceof AbstractVillager trader) trader.setTradingPlayer(null);
 		mob.setTarget(null);

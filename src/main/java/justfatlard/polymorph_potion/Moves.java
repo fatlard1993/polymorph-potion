@@ -43,6 +43,8 @@ final class Moves {
 	static Component name(Control control) {
 		if (control.mob instanceof Creeper) return Main.say("move.fuse", "Light Fuse");
 		if (control.mob instanceof Enderman) return Main.say("move.teleport", "Teleport");
+		Component animals = AnimalMoves.name(control);
+		if (animals != null) return animals;
 		return fights(control.mob) && !control.dream ? Main.say("move.own", "Special Attack") : Main.say("move.voice", "Make Noise");
 	}
 
@@ -79,7 +81,7 @@ final class Moves {
 	}
 
 	static void move(Control control) {
-		if (control.moveWait > 0) return;
+		if (control.moveWait > 0 || control.doing != null) return;
 		control.moveWait = BETWEEN_MOVES;
 		Mob mob = control.mob;
 		ServerLevel level = (ServerLevel) mob.level();
@@ -89,9 +91,9 @@ final class Moves {
 		} else if (mob instanceof Enderman enderman) {
 			Vec3 to = teleportTo(control);
 			enderman.teleport(to.x, to.y, to.z);
-		} else {
+		} else if (!AnimalMoves.move(control)) {
 			mob.playAmbientSound();
-			if (control.dream || !fights(mob)) return;
+			if (control.dream || !fights(mob) || AnimalMoves.name(control) != null) return;
 			control.target = aim(control);
 			control.acting = ACTS_FOR;
 		}
@@ -117,6 +119,8 @@ final class Moves {
 	static boolean tick(Control control) {
 		if (control.attackWait > 0) control.attackWait--;
 		if (control.moveWait > 0) control.moveWait--;
+		if (control.eggWait > 0) control.eggWait--;
+		if (control.doing != null && !control.doing.tick()) stopDoing(control);
 		if (control.acting <= 0) return false;
 		if (--control.acting == 0 || control.target == null || !control.target.isAlive()) {
 			settle(control);
@@ -128,11 +132,18 @@ final class Moves {
 		return true;
 	}
 
+	private static void stopDoing(Control control) {
+		if (control.doing == null) return;
+		control.doing.stop();
+		control.doing = null;
+	}
+
 	/** Nothing on its mind, and nothing half done. */
 	static void settle(Control control) {
 		Mob mob = control.mob;
 		control.acting = 0;
 		control.target = null;
+		stopDoing(control);
 		mob.setTarget(null);
 		mob.setAggressive(false);
 		if (!mob.getBrain().isBrainDead()) mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
@@ -141,7 +152,7 @@ final class Moves {
 	}
 
 	/** Who its controller looks at, or the place where nobody is. */
-	private static LivingEntity aim(Control control) {
+	static LivingEntity aim(Control control) {
 		LivingEntity seen = lookedAt(control, SIGHT);
 		if (seen != null) return seen;
 		Vec3 eyes = control.mob.getEyePosition();

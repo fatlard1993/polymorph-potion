@@ -49,7 +49,8 @@ final class Control {
 	/** Ticks its own goals still run for, at {@link #target}. */
 	int acting;
 	@Nullable LivingEntity target;
-	int attackWait, moveWait;
+	int attackWait, moveWait, eggWait;
+	AnimalMoves.@Nullable Lasting doing;
 	/** Ticks it has been told to go and has not. */
 	int stuck;
 	boolean jumped;

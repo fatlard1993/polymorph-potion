@@ -10,6 +10,7 @@
 		"EntityMixin",
 		"FarmlandMixin",
 		"FoxAccess",
+		"HorseAccess",
 		"InteractionAccess",
 		"LivingEntityMixin",
 		"MannequinAccess",

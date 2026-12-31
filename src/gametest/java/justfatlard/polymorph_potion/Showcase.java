@@ -88,6 +88,7 @@ public final class Showcase implements FabricClientGameTest {
 			server.runOnServer(s -> fox.setHealth(3F));
 			context.waitTicks(5);
 			context.runOnClient(client -> hearts(client, 3F, fox.getMaxHealth(), "as the fox, hurt"));
+			server.runOnServer(s -> fox.setHealth(fox.getMaxHealth()));
 
 			// Away from the body with the forward key, then round to look at it.
 			Vec3 from = server.computeOnServer(s -> fox.position());
@@ -101,7 +102,7 @@ public final class Showcase implements FabricClientGameTest {
 				check(off.length() < 0.6, "the client's eyes are " + off + " from the fox's");
 			});
 			int wait = server.computeOnServer(s -> Controls.of(connection.getServerPlayer()) instanceof Control control ? control.moveWait : -1);
-			check(wait == 0, "it has made its noise already");
+			check(wait == 0, "it has pounced already");
 			context.getInput().pressKey(options -> options.keyUse);
 			context.waitTicks(3);
 			check(server.computeOnServer(s -> Controls.of(connection.getServerPlayer()) instanceof Control control ? control.moveWait : -1) > 0, "the use key did not reach the fox");
@@ -113,6 +114,8 @@ public final class Showcase implements FabricClientGameTest {
 			context.waitTicks(3);
 			check(server.computeOnServer(s -> Controls.of(connection.getServerPlayer()) instanceof Control control ? control.attackWait : -1) > 0, "the attack key did not reach the fox");
 
+			// Down again from the pounce.
+			context.waitTicks(40);
 			Vec3 body = server.computeOnServer(s -> Controls.of(connection.getServerPlayer()) instanceof Control control ? control.body.getBoundingBox().getCenter().subtract(fox.position()) : Vec3.ZERO);
 			float towards = (float) Math.toDegrees(Math.atan2(-body.x, body.z));
 			context.getInput().lookAt(towards, -4F);

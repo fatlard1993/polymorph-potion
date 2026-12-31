@@ -35,6 +35,11 @@ The mob is made for you, so nothing is left of it afterwards: no drops, and no m
 - **Creepers** light their fuse. The bang is real.
 - **Endermen** teleport to where you look.
 - **Anything else that fights** uses its own attacks for a few seconds on whatever you look at: blazes throw fire, ghasts shoot, guardians charge their beam.
+- **Chickens** lay an egg, one every 30 seconds.
+- **Sheep** eat the grass they stand on, and their wool grows back.
+- **Foxes** pounce to where you look, and bite what they land on.
+- **Goats** lower their head for a second, then charge. What they hit goes flying, and a hard wall can cost them a horn.
+- **Horses, donkeys and mules** leap ahead. **Camels** dash.
 - **Everything else** makes its noise.
 
 Shulkers cannot walk, so jump makes one teleport instead.

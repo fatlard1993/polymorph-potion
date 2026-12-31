@@ -16,6 +16,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.item.ItemStack;
@@ -181,6 +184,122 @@ public class Being {
 		stage.after(140, () -> {
 			stage.check(fired[0], "a right click brought no fireball, from " + blaze.position() + ", acting " + Controls.of(player).acting + " at " + Controls.of(player).target);
 			stage.check(blaze.getTarget() == null, "it is still after what it was pointed at");
+			stage.done(player);
+		});
+	}
+
+	@GameTest(maxTicks = 1640)
+	public void aChickenLaysAnEggButNotOneAClick(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Hen", 0, -8);
+		Mob chicken = stage.mob(EntityTypes.CHICKEN, 0, 0, 0);
+		stage.be(player, chicken);
+		stage.after(2, () -> Controls.took(player, Controls.Click.RIGHT));
+		stage.after(60, () -> {
+			stage.check(eggs(stage) == 1, "a right click brought " + eggs(stage) + " eggs");
+			Controls.took(player, Controls.Click.RIGHT);
+		});
+		stage.after(80, () -> {
+			stage.check(eggs(stage) == 1, "another straight after makes " + eggs(stage) + " eggs");
+			stage.done(player);
+		});
+	}
+
+	private static int eggs(Stage stage) {
+		return stage.level.getEntitiesOfClass(ItemEntity.class, new AABB(stage.middle).inflate(14), item -> item.getItem().is(Items.EGG)
+			|| item.getItem().is(Items.BROWN_EGG) || item.getItem().is(Items.BLUE_EGG)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+	}
+
+	@GameTest(maxTicks = 1640)
+	public void aSheepEatsTheGrassAndHasItsWoolBack(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Grazer", 0, -8);
+		Sheep sheep = stage.mob(EntityTypes.SHEEP, 0, 0, 0);
+		sheep.setNoAi(true);
+		sheep.setSheared(true);
+		stage.after(1, () -> {
+			sheep.setNoAi(false);
+			stage.fill(-2, -1, -2, 2, -1, 2, Blocks.GRASS_BLOCK);
+			stage.be(player, sheep);
+			Controls.took(player, Controls.Click.RIGHT);
+		});
+		stage.after(60, () -> {
+			stage.check(!sheep.isSheared(), "it has no wool yet");
+			stage.check(stage.level.getBlockState(sheep.blockPosition().below()).is(Blocks.DIRT), "the grass is not eaten");
+			stage.done(player);
+		});
+	}
+
+	@GameTest(maxTicks = 1640)
+	public void aFoxPouncesOnWhatItLooksAt(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Pouncer", 0, -10);
+		Fox fox = stage.mob(EntityTypes.FOX, 0, 0, -5);
+		Mob cow = stage.mob(EntityTypes.COW, 0, 0, 0);
+		cow.setNoAi(true);
+		stage.be(player, fox);
+		double[] rose = new double[1];
+		helper.onEachTick(() -> rose[0] = Math.max(rose[0], fox.getY() - stage.middle.getY()));
+		stage.after(5, () -> Controls.took(player, Controls.Click.RIGHT));
+		stage.after(10, () -> stage.check(fox.isPouncing(), "it is not pouncing"));
+		stage.after(50, () -> {
+			stage.check(rose[0] > 2, "it rose only " + rose[0]);
+			stage.check(cow.getHealth() < cow.getMaxHealth(), "it came down at " + fox.position() + " and did not bite the cow at " + cow.position());
+			stage.check(!fox.isPouncing(), "it is pouncing still");
+			fox.snapTo(stage.middle.getX() - 5, stage.middle.getY(), stage.middle.getZ());
+		});
+		stage.after(60, () -> Controls.took(player, Controls.Click.RIGHT));
+		stage.after(65, () -> {
+			stage.check(fox.isPouncing(), "it does not pounce again");
+			Controls.end(Controls.of(player), Controls.Ending.STOPPED);
+			stage.check(!fox.isPouncing(), "left halfway through a pounce, it is pouncing for good");
+			stage.done(player);
+		});
+	}
+
+	@GameTest(maxTicks = 1640)
+	public void aGoatRamsWhatIsInItsWay(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Rammer", 0, -12), other = stage.player("Butter", 8, -12);
+		Goat goat = stage.mob(EntityTypes.GOAT, 0, 0, -8), butting = stage.mob(EntityTypes.GOAT, 8, 0, -8);
+		Mob cow = stage.mob(EntityTypes.COW, 0, 0, -2);
+		cow.setNoAi(true);
+		stage.fill(6, 0, -1, 10, 2, -1, Blocks.STONE);
+		stage.be(player, goat);
+		stage.be(other, butting);
+		double from = cow.getZ();
+		stage.after(5, () -> {
+			Controls.took(player, Controls.Click.RIGHT);
+			Controls.took(other, Controls.Click.RIGHT);
+		});
+		stage.after(20, () -> {
+			stage.check(cow.getHealth() == cow.getMaxHealth(), "it rammed without lowering its head first");
+			cow.setNoAi(false);
+		});
+		stage.after(60, () -> {
+			stage.check(cow.getHealth() < cow.getMaxHealth(), "it is at " + goat.position() + " and has not hit the cow at " + cow.position());
+			stage.check(cow.getZ() - from > 2, "the cow was knocked only " + (cow.getZ() - from));
+			stage.check(!butting.hasLeftHorn() || !butting.hasRightHorn(), "a stone wall cost the other no horn, at " + butting.position());
+			stage.done(player, other);
+		});
+	}
+
+	@GameTest(maxTicks = 1620)
+	public void aHorseLeapsAhead(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Leaper", 0, -12);
+		Mob horse = stage.mob(EntityTypes.HORSE, 0, 0, -8);
+		stage.be(player, horse);
+		double[] rose = new double[1];
+		Vec3[] from = new Vec3[1];
+		helper.onEachTick(() -> rose[0] = Math.max(rose[0], horse.getY() - stage.middle.getY()));
+		stage.after(5, () -> {
+			from[0] = horse.position();
+			Controls.took(player, Controls.Click.RIGHT);
+		});
+		stage.after(45, () -> {
+			stage.check(rose[0] > 1.5, "it rose only " + rose[0]);
+			stage.check(horse.getZ() - from[0].z > 4, "it went only " + (horse.getZ() - from[0].z) + " ahead");
 			stage.done(player);
 		});
 	}

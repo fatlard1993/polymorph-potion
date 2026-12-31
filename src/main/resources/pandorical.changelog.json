@@ -6,6 +6,10 @@
     "Some nights you dream you are a mob near somebody else. Dreamers can visit you too, unless you turn that off in the settings."
   ],
   "versions": {
+    "1.0.2": [
+      "Drink to be a mob and the mob is real: it stays in the world where you left off when the potion ends.",
+      "As an enderman, left click picks up the block you look at and puts it down again."
+    ],
     "1.0.1": [
       "F5 shows you as the mob you are.",
       "The hearts you see while you are a mob are the mob's.",

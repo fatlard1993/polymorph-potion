@@ -3,7 +3,7 @@
 Some nights, asleep, you dream you are somebody else: a fox, a pig, a creeper, near another player. Your body stays in bed. Three minutes later, or when you hold sneak, or when something gets you, you wake.
 
 - **It is harmless.** You cannot hurt anybody, animals included, or break or trample anything. A dream creeper goes off with a great bang and nothing else, and wakes you.
-- **They are told afterwards.** Whoever you were near hears "That Fox was Megan, dreaming." once you are awake, and not before.
+- **They are told afterwards.** Whoever you were near hears "That Fox was Sam, dreaming." once you are awake, and not before.
 - **With nobody else about**, you appear near your own bed.
 - **The night goes on as if you slept.** You count as asleep for skipping it.
 

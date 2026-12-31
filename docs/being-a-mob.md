@@ -1,6 +1,6 @@
 # Being a mob
 
-Throw a polymorph potion so that it splashes both you and a mob, and you are behind its eyes. The splash reaches four blocks, as any splash potion's does. Too far off yourself, and the potion is left on the ground for you; with no mob in the splash, it is spent. A bar along the top shows how long you have left. Seen from outside, with F5, you are yourself at the mob's size: only everybody else sees the mob.
+Throw a polymorph potion so that it splashes both you and a mob, and you are behind its eyes. The splash reaches four blocks, as any splash potion's does. Too far off yourself, and the potion is left on the ground for you; with no mob in the splash, it is spent. A bar along the top shows how long you have left. Press F5 to see yourself from outside, as the mob you are.
 
 | Key | What it does |
 |---|---|

@@ -75,11 +75,11 @@ public final class Controls {
 		return !BY_MOB.isEmpty() && entity instanceof Mob mob && !mob.level().isClientSide() && of(mob) instanceof Control control && control.made;
 	}
 
-	/** A controlling player is sent to nobody, and their mob to everybody but them. */
+	/** A controlling player is sent to nobody, and their mob to everybody but them, unless their game knows it is them. */
 	public static boolean hidden(Entity entity, ServerPlayer from) {
 		if (BY_PLAYER.isEmpty()) return false;
 		if (controlling(entity)) return entity != from;
-		return entity instanceof Mob mob && of(mob) instanceof Control control && control.player == from;
+		return entity instanceof Mob mob && of(mob) instanceof Control control && control.player == from && !control.seesItself;
 	}
 
 	static void register() {
@@ -155,6 +155,7 @@ public final class Controls {
 		player.setAttached(Away.BODY, home);
 		BY_PLAYER.put(player.getUUID(), control);
 		BY_MOB.put(mob.getUUID(), control);
+		PandoricalApi.disguises().inhabit(player, mob);
 		control.shape();
 		if (player.level() != level) {
 			player.teleportTo(level, mob.getX(), mob.getY(), mob.getZ(), Set.of(), mob.getYRot(), mob.getXRot(), true);
@@ -240,6 +241,7 @@ public final class Controls {
 			if (gone) home.lead(player);
 			else control.body.spot().setDown(player, (ServerLevel) control.body.level());
 		}
+		PandoricalApi.disguises().inhabit(player, null);
 		retrack(player);
 
 		if (!mob.isRemoved()) {

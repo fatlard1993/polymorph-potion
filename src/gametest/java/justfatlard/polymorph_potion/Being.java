@@ -70,7 +70,12 @@ public class Being {
 		put(air, ways, players, 6, EntityTypes.BEE, EntityTypes.PARROT, EntityTypes.GHAST, EntityTypes.BAT, EntityTypes.PHANTOM, EntityTypes.ALLAY,
 			EntityTypes.VEX);
 		put(sea, ways, players, 2, EntityTypes.COD, EntityTypes.DOLPHIN, EntityTypes.SQUID, EntityTypes.TURTLE, EntityTypes.GUARDIAN, EntityTypes.AXOLOTL);
-		sea.after(1, () -> players.forEach(player -> Stage.press(player, Stage.AHEAD)));
+		sea.after(1, () -> players.forEach(player -> {
+			Mob mob = Controls.of(player).mob;
+			double back = player.getScale() * player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.CAMERA_DISTANCE);
+			sea.check(back > 2 + Math.max(mob.getBbWidth(), mob.getBbHeight()), "from outside, " + mob + " is seen from " + back + " blocks");
+			Stage.press(player, Stage.AHEAD);
+		}));
 		sea.after(101, () -> {
 			List<String> wrong = new ArrayList<>();
 			ways.forEach((mob, from) -> {

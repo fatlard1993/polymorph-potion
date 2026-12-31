@@ -2,6 +2,7 @@ package justfatlard.polymorph_potion;
 
 import java.util.List;
 import java.util.UUID;
+import justfatlard.pandorical.api.PandoricalApi;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
@@ -32,6 +33,8 @@ final class Control {
 	final boolean dream;
 	/** Made to be them, and gone with them: a dream's mob, or a drink's. */
 	final boolean made;
+	/** Their game can leave out the mob they look from, and draw it as them from outside: only then are they sent it. */
+	final boolean seesItself;
 	/** Kept from dying, and put back where it was. */
 	final boolean cherished;
 	private final int length;
@@ -57,6 +60,7 @@ final class Control {
 		this.length = this.left = length;
 		this.dream = dream;
 		this.made = made;
+		seesItself = PandoricalApi.disguises().canInhabit(player);
 		cherished = !made && Refusals.cherished(mob);
 		air = player.getAirSupply();
 		fire = player.getRemainingFireTicks();
@@ -67,6 +71,8 @@ final class Control {
 	void shape() {
 		size = Seat.size(mob);
 		modify(Attributes.SCALE, size - 1);
+		// The game brings the view from outside in with their size, which for what is low and long is inside it.
+		modify(Attributes.CAMERA_DISTANCE, (2 + 1.5 * Math.max(mob.getBbWidth(), mob.getBbHeight())) / size / Attributes.CAMERA_DISTANCE.value().getDefaultValue() - 1);
 		modify(Attributes.BLOCK_INTERACTION_RANGE, -1);
 		modify(Attributes.ENTITY_INTERACTION_RANGE, -1);
 	}
@@ -123,7 +129,7 @@ final class Control {
 	/** Themselves again, though not yet anywhere in particular. */
 	void unshow() {
 		bar.removeAllPlayers();
-		for (Holder<Attribute> attribute : List.of(Attributes.SCALE, Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
+		for (Holder<Attribute> attribute : List.of(Attributes.SCALE, Attributes.CAMERA_DISTANCE, Attributes.BLOCK_INTERACTION_RANGE, Attributes.ENTITY_INTERACTION_RANGE)) {
 			AttributeInstance instance = player.getAttribute(attribute);
 			if (instance != null) instance.removeModifier(MODIFIER);
 		}

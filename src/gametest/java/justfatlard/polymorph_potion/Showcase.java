@@ -79,7 +79,8 @@ public final class Showcase implements FabricClientGameTest {
 			});
 			context.runOnClient(client -> {
 				check(client.player.isPassenger(), "the client does not know it is riding along");
-				check(client.level.getEntity(fox.getId()) == null, "the client still has the fox its eyes are inside of");
+				check(client.level.getEntity(fox.getId()) != null, "the client has no fox to draw from outside");
+				check(!drawn(client, fox.getId()), "the fox is drawn round its own player's eyes");
 				check(!client.player.getMainHandItem().isEmpty(), "nothing in hand says what a right click does");
 			});
 
@@ -115,9 +116,13 @@ public final class Showcase implements FabricClientGameTest {
 			context.runOnClient(client -> client.gui.hud.getChat().clearMessages(false));
 			Pictures.shoot(context, connection, "fox");
 
-			// From outside, where the game draws its own player and nobody else in their place.
+			// From outside, the fox and not its player.
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 			context.waitTicks(10);
+			context.runOnClient(client -> {
+				check(drawn(client, fox.getId()), "from outside the fox is not drawn");
+				check(!drawn(client, client.player.getId()), "from outside its player is drawn too");
+			});
 			context.takeScreenshot("fox-from-outside");
 			context.runOnClient(client -> client.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			context.waitTicks(3);
@@ -131,7 +136,8 @@ public final class Showcase implements FabricClientGameTest {
 			context.runOnClient(client -> {
 				check(!client.player.isPassenger(), "the client thinks it is riding still");
 				check(client.player.getMainHandItem().isEmpty(), "the fox's egg is still in their hand");
-				check(client.level.getEntity(fox.getId()) != null, "the fox did not come back into view");
+				check(client.level.getEntity(fox.getId()) != null && drawn(client, fox.getId()), "the fox did not come back into view");
+				check(drawn(client, client.player.getId()), "they are not drawn as themselves again");
 			});
 
 			server.runOnServer(s -> connection.getServerPlayer().setItemInHand(InteractionHand.MAIN_HAND, Main.DRINKS.getFirst().of(EntityTypes.CHICKEN)));
@@ -144,6 +150,16 @@ public final class Showcase implements FabricClientGameTest {
 			});
 		}
 		if (!WRONG.isEmpty()) throw new AssertionError(String.join("; ", WRONG));
+	}
+
+	/** Whether it would be drawn, asked with a view that takes in everything. */
+	private static boolean drawn(net.minecraft.client.Minecraft client, int id) {
+		var entity = client.level.getEntity(id);
+		if (entity == null) return false;
+		Vec3 at = entity.position();
+		var all = new net.minecraft.client.renderer.culling.Frustum(new org.joml.Matrix4f(), new org.joml.Matrix4f().ortho(-64, 64, -64, 64, -64, 64));
+		all.prepare(at.x, at.y, at.z);
+		return client.getEntityRenderDispatcher().shouldRender(entity, all, at.x, at.y, at.z, 1F);
 	}
 
 	private static Mob put(ServerLevel level, EntityType<? extends Mob> type, int x, int z) {

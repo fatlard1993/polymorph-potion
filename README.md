@@ -8,7 +8,7 @@ Throw a potion at a mob and be that mob for a minute. Some nights, you dream you
 
 ## What it does
 
-- **A polymorph potion** splashed over you and almost any mob puts you behind its eyes for a minute. It goes where you tell it in its own way: a slime hops, a ghast drifts, a cod swims.
+- **A polymorph potion** splashed over you and almost any mob puts you behind its eyes for a minute. It goes where you tell it in its own way: a slime hops, a ghast drifts, a cod swims. Press F5 to see yourself as it.
 - **Its attacks are yours.** Left click is its ordinary blow. Right click is the thing only it can do: a creeper lights its fuse, an enderman teleports to where you look, a blaze throws fire.
 - **Or drink one.** Brewed again with a spawn egg or a mob's head, it turns you into that kind of mob where you stand.
 - **Your body drops limp** where you left it, for everybody to see. Hold sneak to go back to it. Anything that hurts it wakes you at once, and the hit is yours; if the mob dies, you come back unhurt.

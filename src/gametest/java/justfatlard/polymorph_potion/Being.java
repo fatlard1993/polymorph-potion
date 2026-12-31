@@ -62,6 +62,29 @@ public class Being {
 		});
 	}
 
+	/** Other mods ask the player where they stand, as Poopsmith does to leave a pile there. */
+	@GameTest(maxTicks = 1600)
+	public void itsPlayerStandsInTheBlockItStandsIn(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		List<EntityType<? extends Mob>> types = List.of(EntityTypes.COW, EntityTypes.CHICKEN, EntityTypes.SHEEP, EntityTypes.PIG, EntityTypes.FOX, EntityTypes.HORSE,
+			EntityTypes.CREEPER, EntityTypes.ENDERMAN, EntityTypes.SILVERFISH, EntityTypes.IRON_GOLEM);
+		Map<ServerPlayer, Mob> each = new LinkedHashMap<>();
+		for (int i = 0; i < types.size(); i++) {
+			ServerPlayer player = stage.player("Stands" + i, i * 2.6 - 12, -12);
+			Mob mob = stage.mob(types.get(i), i * 2.6 - 12, 0, 0);
+			each.put(player, mob);
+			stage.be(player, mob);
+		}
+		stage.after(10, () -> {
+			List<String> wrong = new ArrayList<>();
+			each.forEach((player, mob) -> {
+				if (!player.blockPosition().equals(mob.blockPosition())) wrong.add(mob.getType() + " at " + mob.position() + ", its player at " + player.position());
+			});
+			stage.check(wrong.isEmpty(), "not in the same block: " + wrong);
+			stage.done(each.keySet().toArray(ServerPlayer[]::new));
+		});
+	}
+
 	/** One of each way of going: walkers, hoppers, a cube, fliers, and the swimmers, whose own movement takes no telling. */
 	@GameTest(maxTicks = 1660)
 	public void everyKindGoesItsOwnWay(GameTestHelper helper) {

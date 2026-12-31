@@ -12,6 +12,8 @@ class Seat extends Display.BlockDisplay {
 	static final String TAG = "polymorph_potion_seat";
 	/** From a rider's feet to where they sit, and to their eyes, at a player's own size. */
 	private static final double SITS = 0.6, EYES = 1.62;
+	/** Off the floor by a hair, or rounding can put their feet in the block below the mob's. */
+	private static final double LIFT = 0.01;
 	static final double SMALLEST = 0.0625, LARGEST = 16;
 
 	private final ServerPlayer rider;
@@ -29,7 +31,7 @@ class Seat extends Display.BlockDisplay {
 	}
 
 	void follow(Mob mob) {
-		setPos(mob.getX(), mob.getEyeY() - (EYES - SITS) * size(mob), mob.getZ());
+		setPos(mob.getX(), mob.getEyeY() - (EYES - SITS) * size(mob) + LIFT, mob.getZ());
 	}
 
 	@Override

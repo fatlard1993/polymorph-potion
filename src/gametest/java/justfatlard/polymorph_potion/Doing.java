@@ -12,8 +12,10 @@ import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.fish.Pufferfish;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.phys.AABB;
@@ -135,6 +137,38 @@ public class Doing {
 			bee.snapTo(Vec3.atBottomCenterOf(stage.middle).add(0, 1.2, 0));
 			click(player);
 			stage.check(ages(stage) == 10 && !bee.hasNectar(), "one load grew " + ages(stage) + " stages");
+			stage.done(player);
+		});
+	}
+
+	@GameTest(maxTicks = 1650)
+	public void aWitherShootsOnlyWhenTold(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Wither", 0, -12);
+		WitherBoss wither = stage.mob(EntityTypes.WITHER, 0, 1, -7);
+		Mob cow = stage.mob(EntityTypes.COW, 5, 0, -7);
+		cow.setNoAi(true);
+		wither.setAlternativeTarget(1, cow.getId());
+		stage.be(player, wither);
+		int[] skulls = new int[2];
+		boolean[] told = new boolean[1];
+		helper.onEachTick(() -> {
+			for (WitherSkull skull : stage.level.getEntitiesOfClass(WitherSkull.class, new AABB(stage.middle).inflate(40))) {
+				if (!told[0]) skulls[0]++;
+				else if (skull.isDangerous()) skulls[1]++;
+			}
+		});
+		stage.after(100, () -> {
+			stage.check(skulls[0] == 0 && cow.getHealth() == cow.getMaxHealth(), "its other heads went for the cow by themselves");
+			told[0] = true;
+			click(player);
+			Stage.press(player, Stage.AHEAD);
+		});
+		double[] from = new double[1];
+		stage.after(101, () -> from[0] = wither.getZ());
+		stage.after(161, () -> {
+			stage.check(skulls[1] > 0, "a right click brought no blue skull");
+			stage.check(wither.getZ() - from[0] > 3, "told to go for three seconds, it went " + (wither.getZ() - from[0]));
 			stage.done(player);
 		});
 	}

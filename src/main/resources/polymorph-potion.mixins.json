@@ -25,7 +25,8 @@
 		"ShulkerAccess",
 		"SquidAccess",
 		"TrackedEntityAccess",
-		"TurtleEggMixin"
+		"TurtleEggMixin",
+		"WitherAccess"
 	],
 	"injectors": {
 		"defaultRequire": 1

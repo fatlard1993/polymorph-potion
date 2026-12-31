@@ -56,10 +56,12 @@ public final class Steering {
 		if (acting) access.polymorph$goals().tick();
 		mob.getNavigation().stop();
 
-		boolean pushed = mob instanceof Bat || mob instanceof Phantom || swims || flies && slow(control, way);
+		boolean mighty = Mighty.minds(mob);
+		if (mighty) Mighty.tick(mob);
+		boolean pushed = Neighbours.wildDragon(mob) || mob instanceof Bat || mob instanceof Phantom || swims || flies && slow(control, way);
 		tell(mob, way, pace, flies);
 		// Its brain is in there, and an enderman's daylight nerves; a rabbit's hop is too, and a blaze's rise.
-		if (!(mob instanceof Bat || mob instanceof Enderman) && (acting || mob.getBrain().isBrainDead())) {
+		if (!(mighty || mob instanceof Bat || mob instanceof Enderman) && (acting || mob.getBrain().isBrainDead())) {
 			access.polymorph$customServerAiStep(level);
 			mob.getNavigation().stop();
 			tell(mob, way, pace, flies);
@@ -109,7 +111,7 @@ public final class Steering {
 	}
 
 	private static void push(Mob mob, Vec3 way, double pace) {
-		double speed = switch (mob) {
+		double speed = Neighbours.wildDragon(mob) ? 0.45 : switch (mob) {
 			case Phantom phantom -> 0.45;
 			case Bat bat -> 0.25;
 			default -> Math.clamp(mob.getAttributeValue(Attributes.MOVEMENT_SPEED) * 0.2, 0.08, 0.3);

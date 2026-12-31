@@ -28,6 +28,7 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -81,6 +82,8 @@ final class AnimalMoves {
 			case Pufferfish fish -> Main.say("move.puff", "Puff Up");
 			case Ravager ravager when !control.dream -> Main.say("move.roar", "Roar");
 			case Squid squid -> Main.say("move.ink", "Squirt Ink");
+			case WitherBoss wither -> Main.say("move.blue_skull", "Blue Skull");
+			case Mob dragon when Neighbours.wildDragon(dragon) -> Mighty.dives(dragon) ? Main.say("move.dive", "Dive") : Main.say("move.breath", "Breathe");
 			default -> null;
 		};
 	}
@@ -104,6 +107,8 @@ final class AnimalMoves {
 			case Pufferfish fish -> Tricks.puff(control, fish);
 			case Ravager ravager -> Tricks.roar(control, ravager);
 			case Squid squid -> Tricks.ink(control, squid);
+			case WitherBoss wither -> Mighty.blueSkull(control, wither);
+			case Mob dragon when Neighbours.wildDragon(dragon) -> Mighty.breathe(control, dragon);
 			default -> false;
 		};
 	}

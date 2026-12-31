@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import org.jspecify.annotations.Nullable;
 
 /** Everybody who is a mob just now: how it starts, what goes on, and the one way it ends. */
@@ -185,8 +186,11 @@ public final class Controls {
 			pet.setOrderedToSit(false);
 			pet.setInSittingPose(false);
 		}
+		// Whoever is trading with it is shown out.
+		if (mob instanceof AbstractVillager trader) trader.setTradingPlayer(null);
 		mob.setTarget(null);
 		mob.getNavigation().stop();
+		Mighty.rouse(mob);
 	}
 
 	private static void tick(MinecraftServer server) {

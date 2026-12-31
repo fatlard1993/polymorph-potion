@@ -81,6 +81,7 @@
 		"minecraft:warden_spawn_egg",
 		"minecraft:witch_spawn_egg",
 		"minecraft:wither_skeleton_spawn_egg",
+		"minecraft:wither_spawn_egg",
 		"minecraft:wolf_spawn_egg",
 		"minecraft:zoglin_spawn_egg",
 		"minecraft:zombie_horse_spawn_egg",
@@ -119,6 +120,42 @@
 		},
 		{
 			"id": "illager-miners-justfatlard:lookout_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:crag_giant_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:frost_giant_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:mossy_giant_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:peak_giant_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "stone-giants-justfatlard:shore_giant_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "wild-dragons-justfatlard:chorus_dragon_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "wild-dragons-justfatlard:ember_dragon_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "wild-dragons-justfatlard:gilded_dragon_spawn_egg",
+			"required": false
+		},
+		{
+			"id": "wild-dragons-justfatlard:pale_dragon_spawn_egg",
 			"required": false
 		}
 	]

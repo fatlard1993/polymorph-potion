@@ -1,14 +1,19 @@
 package justfatlard.polymorph_potion;
 
+import java.util.List;
 import justfatlard.pandorical.api.Home;
 import justfatlard.pandorical.gametest.ServerSmoke;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.phys.Vec3;
 
 /** Every way it ends, and that each puts everything back. */
@@ -21,6 +26,30 @@ public class Ending {
 		stage.check(!player.hasAttached(Away.BODY), "still down as away from their body");
 		stage.check(stage.level.getEntitiesOfClass(Body.class, new net.minecraft.world.phys.AABB(stage.middle).inflate(20), body2 -> !body2.isRemoved()).isEmpty(), "their body is still lying there");
 		stage.check(stage.level.getEntitiesOfClass(Body.Hold.class, new net.minecraft.world.phys.AABB(stage.middle).inflate(20)).isEmpty(), "something of their body is still there to hit");
+	}
+
+	/** Whatever has a name is somebody's, and a villager's trade is everybody's. */
+	@GameTest(maxTicks = 1600)
+	public void whatHasANameOrAJobOutlivesIt(GameTestHelper helper) {
+		Stage stage = new Stage(helper);
+		ServerPlayer player = stage.player("Hamlet", 0, -8), other = stage.player("Reaper", 6, -8);
+		Mob pig = stage.mob(EntityTypes.PIG, 0, 0, 0);
+		pig.setCustomName(Component.literal("Yorick"));
+		Villager farmer = stage.mob(EntityTypes.VILLAGER, 6, 0, 0);
+		farmer.setVillagerData(farmer.getVillagerData().withProfession(
+			stage.level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION).getOrThrow(VillagerProfession.FARMER)));
+		stage.be(player, pig);
+		stage.be(other, farmer);
+		Vec3 sty = pig.position(), field = farmer.position();
+		stage.after(1, () -> List.of(player, other).forEach(who -> Stage.press(who, Stage.AHEAD)));
+		stage.after(60, () -> {
+			for (Mob mob : List.of(pig, farmer)) mob.hurtServer(stage.level, stage.level.damageSources().generic(), 1000F);
+			stage.check(Controls.of(player) == null && Controls.of(other) == null, "still what would have died");
+			stage.check(pig.isAlive() && farmer.isAlive(), "one of them died of it");
+			stage.check(pig.position().distanceTo(sty) < 0.6 && farmer.position().distanceTo(field) < 0.6, "not back where they were: " + pig.position() + ", " + farmer.position());
+			stage.check(farmer.getVillagerData().profession().is(VillagerProfession.FARMER), "the farmer is no farmer now");
+			stage.done(player, other);
+		});
 	}
 
 	@GameTest(maxTicks = 1580)

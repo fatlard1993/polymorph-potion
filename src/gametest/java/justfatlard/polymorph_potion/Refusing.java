@@ -28,15 +28,15 @@ public class Refusing {
 	@GameTest(maxTicks = 1560)
 	public void whoWillNotBeHad(GameTestHelper helper) {
 		Stage stage = new Stage(helper);
-		ServerPlayer player = stage.player("Refused", -7, -3.5), other = stage.player("Owner", 10, 10);
+		ServerPlayer player = stage.player("Refused", -1, -3.5), other = stage.player("Owner", 10, 10);
 		Map<String, Mob> not = new LinkedHashMap<>(), may = new LinkedHashMap<>();
 
-		not.put("the wither", stage.mob(EntityTypes.WITHER, -10, 0, 0));
+		may.put("the wither", stage.mob(EntityTypes.WITHER, -10, 0, 0));
 		not.put("the ender dragon", stage.mob(EntityTypes.ENDER_DRAGON, -10, 20, 10));
 		Mob named = stage.mob(EntityTypes.PIG, -7, 0, 0);
 		named.setCustomName(Component.literal("Hamlet"));
-		not.put("a named pig", named);
-		not.put("a farmer", villager(stage, VillagerProfession.FARMER, -5));
+		may.put("a named pig", named);
+		may.put("a farmer", villager(stage, VillagerProfession.FARMER, -5));
 		may.put("a villager with no job", villager(stage, VillagerProfession.NONE, -3));
 		Wolf theirs = stage.mob(EntityTypes.WOLF, -1, 0, 0), mine = stage.mob(EntityTypes.WOLF, 1, 0, 0);
 		theirs.tame(other);
@@ -57,11 +57,11 @@ public class Refusing {
 		stage.check(wrong.isEmpty(), wrong.toString());
 
 		ThrownPolymorph thrown = new ThrownPolymorph(stage.level, player, new ItemStack(Main.POTIONS.getFirst()));
-		thrown.setPos(named.getX(), named.getY() + 0.4, named.getZ() - 2);
+		thrown.setPos(theirs.getX(), theirs.getY() + 0.4, theirs.getZ() - 2);
 		thrown.shoot(0, 0, 1, 1F, 0F);
 		stage.level.addFreshEntity(thrown);
 		stage.after(10, () -> {
-			stage.check(Controls.of(player) == null, "they are the named pig");
+			stage.check(Controls.of(player) == null, "they are somebody else's wolf");
 			stage.check(!stage.level.getEntitiesOfClass(ItemEntity.class, new AABB(stage.middle).inflate(14), item -> item.getItem().is(Main.POTIONS.getFirst())).isEmpty(),
 				"the refused potion is spent");
 			stage.done(player, other);

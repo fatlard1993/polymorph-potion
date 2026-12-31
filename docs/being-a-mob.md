@@ -48,6 +48,8 @@ The mob is made for you, so nothing is left of it afterwards: no drops, and no m
 - **Pufferfish** puff up for a few seconds, and poison what touches them.
 - **Ravagers** roar, which hurts and throws back whatever is within four blocks.
 - **Parrots** copy the sound of a monster near them.
+- **Withers** shoot a blue skull, the kind that breaks nearly anything. Left click shoots black ones. Its other heads leave people alone while you are it.
+- **[Wild dragons](https://github.com/fatlard1993/wild-dragons)** breathe on what you look at, and a gilded one dives at it. They still will not leave their roost far behind.
 - **Everything else** makes its noise.
 
 Shulkers cannot walk, so jump makes one teleport instead.
@@ -61,7 +63,7 @@ It falls limp where you left it, in your own clothes, and everybody can see it. 
 - **Time runs out, or you hold sneak.** You are back in your body and the mob goes its own way from where it is.
 - **Your body is hurt.** You are back in it at once, and have taken the hit.
 - **The mob dies.** You are back, unhurt.
-- **Your own pet, or a villager with no job,** cannot die of it. A blow that would have killed it ends the potion instead. However it ends, it goes back to where you found it.
+- **Your own pet, a villager, or anything with a name** cannot die of it. A blow that would have killed it ends the potion instead. However it ends, it goes back to where you found it.
 - **You leave the server.** It ends first, so you come back as yourself, where your body was.
 
 A mob cannot go through a portal while somebody is it.

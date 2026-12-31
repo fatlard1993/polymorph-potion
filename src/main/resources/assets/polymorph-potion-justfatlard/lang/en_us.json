@@ -17,7 +17,10 @@
 	"message.polymorph-potion-justfatlard.dream.keys": "You dream you are a %s. Left click and right click do what it does",
 	"message.polymorph-potion-justfatlard.dream.told": "That %s was %s, dreaming.",
 	"message.polymorph-potion-justfatlard.keys": "Left click attacks. Right click or %s: %s",
+	"message.polymorph-potion-justfatlard.move.blue_skull": "Blue Skull",
+	"message.polymorph-potion-justfatlard.move.breath": "Breathe",
 	"message.polymorph-potion-justfatlard.move.dash": "Dash",
+	"message.polymorph-potion-justfatlard.move.dive": "Dive",
 	"message.polymorph-potion-justfatlard.move.egg": "Lay Egg",
 	"message.polymorph-potion-justfatlard.move.fuse": "Light Fuse",
 	"message.polymorph-potion-justfatlard.move.graze": "Eat Grass",
@@ -39,11 +42,9 @@
 	"message.polymorph-potion-justfatlard.move.voice": "Make Noise",
 	"message.polymorph-potion-justfatlard.refused.dry": "You have to be in the splash too",
 	"message.polymorph-potion-justfatlard.refused.mighty": "It is too strong for that",
-	"message.polymorph-potion-justfatlard.refused.named": "It knows its own name too well",
 	"message.polymorph-potion-justfatlard.refused.owned": "It is somebody else's",
 	"message.polymorph-potion-justfatlard.refused.ridden": "Not with a rider on it",
 	"message.polymorph-potion-justfatlard.refused.room": "There is no room here to be a %s",
 	"message.polymorph-potion-justfatlard.refused.taken": "Somebody has it already",
-	"message.polymorph-potion-justfatlard.refused.visit": "It does nothing here",
-	"message.polymorph-potion-justfatlard.refused.working": "It has work to do"
+	"message.polymorph-potion-justfatlard.refused.visit": "It does nothing here"
 }

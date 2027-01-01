@@ -71,7 +71,7 @@ public class Drinking {
 			Control control = Controls.of(player);
 			stage.check(control != null && control.mob.getType() == EntityTypes.SHEEP, "drank to be a sheep, and is " + (control == null ? "nobody" : control.mob));
 			stage.check(control.left > Main.TICKS[0] && control.left <= Main.TICKS[1], "the second strength lasts " + control.left + " ticks");
-			stage.check(control.mob.shouldBeSaved() && control.mob.isPersistenceRequired(), "a drink's sheep is not one that lasts");
+			stage.check(control.mob.shouldBeSaved(), "a drink's sheep is not one that is saved");
 			stage.check(control.body.isAlive() && control.body.position().distanceTo(at) < 1.5, "no body lies where they drank it");
 			Stage.press(player, Stage.AHEAD);
 		});
@@ -82,6 +82,7 @@ public class Drinking {
 			stage.check(left.distanceTo(at) > 3, "the sheep went only to " + left);
 			Controls.end(Controls.of(player), Controls.Ending.OVER);
 			stage.check(sheep[0].isAlive() && sheep[0].position().distanceTo(left) < 0.1, "no sheep stands where they left off: " + sheep[0]);
+			stage.check(!sheep[0].isPersistenceRequired(), "the sheep left behind is kept for good, which no ordinary one is");
 			stage.check(player.position().distanceTo(at) < 1.5 && player.getHealth() == player.getMaxHealth(), "not back unhurt: " + player.position());
 			player.setItemInHand(InteractionHand.MAIN_HAND, Main.DRINKS.getFirst().of(EntityTypes.VILLAGER));
 			player.getMainHandItem().finishUsingItem(stage.level, player);

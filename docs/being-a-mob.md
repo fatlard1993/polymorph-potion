@@ -26,9 +26,9 @@ Turning is slightly behind your keys on a slow connection, because the mob is re
 
 ## One to drink
 
-Brew a polymorph potion of any strength with a spawn egg, or with the head of a zombie, skeleton, wither skeleton, creeper or piglin, and it becomes one to drink. You turn into that kind of mob where you stand, for as long as its strength gives. Your body drops limp there, as with a thrown one, and when it ends the mob is real and stays where you left it. If it dies, it is dead, and you come back unhurt. Glowstone still strengthens it.
+Brew a polymorph potion of any strength with a spawn egg, or with the head of a zombie, skeleton, wither skeleton, creeper or piglin, and it becomes one to drink. You turn into that kind of mob where you stand, for as long as its strength gives. Your body drops limp there, as with a thrown one, and when it ends the mob is real and stays where you left it, as any other of its kind would: an animal stays put, a monster goes its way once nobody is near. If it dies, it is dead, and you come back unhurt. Glowstone still strengthens it.
 
-The mob is made for you, so nothing is left of it afterwards: no drops, and no mob. What it does meanwhile is real. You need room to be it, and it cannot be a kind [the potion never works on](refusals.md).
+What it does meanwhile is real too. You need room to be it, and it cannot be a kind [the potion never works on](refusals.md).
 
 ## What a right click does
 
